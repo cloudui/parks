@@ -33,7 +33,7 @@ Readers are curious adults, many on a phone in sunlight, some with no signal. So
 5. **Look before you say it works.** Open the page at 1440 px and 390 px, and read the screenshots. `scripts/drive.mjs` does this without a visible browser.
 6. **One number in one place.** Text lives in `content.js`, sources in `src/record/sources.js`. Do not repeat a figure in a comment or a second file, except the facts ledger.
 7. **Of the sibling folders, only look at `../stars`.**
-8. **Commit, push or publish only when the owner says so.** Keep downloads in `data/raw/` (not in git). Fetch openly licensed photos and public data the work needs without asking (owner, 2026-12-22); say what was fetched.
+8. **Commit, push or publish only when the owner says so.** A push to `main` publishes the site. Keep downloads in `data/raw/` (not in git). Fetch openly licensed photos and public data the work needs without asking (owner, 2026-12-22); say what was fetched.
 
 ## Run it
 

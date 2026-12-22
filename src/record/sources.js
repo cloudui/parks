@@ -54,6 +54,8 @@ export const TOPICS = [
   ]],
   ['Measurements the drawing is made from', [
     ['3dep', { by: 'U.S. Geological Survey', title: '3D Elevation Program (3DEP) elevation', url: 'https://www.usgs.gov/3d-elevation-program', read: 'data, at 5 and 10 meters' }],
+    ['bacon02', { by: 'Charles Bacon, James Gardner, Larry Mayer and others', year: '2002', title: 'Morphology, volcanism, and mass wasting in Crater Lake, Oregon (GSA Bulletin)', url: 'https://www.usgs.gov/publications/morphology-volcanism-and-mass-wasting-crater-lake-oregon', read: 'abstract' }],
+    ['wiki-wizard', { by: 'Wikipedia', title: 'Wizard Island', url: 'https://en.wikipedia.org/wiki/Wizard_Island', read: 'in full; used for the size of Merriam Cone' }],
     ['dds72', { by: 'James Gardner and Peter Dartnell, U.S. Geological Survey', year: '2001', title: '2000 multibeam sonar survey of Crater Lake, Oregon: data, GIS, images, and movies (Digital Data Series 72)', url: 'https://www.usgs.gov/publications/2000-multibeam-sonar-survey-crater-lake-oregon-data-gis-images-and-movies', read: 'data, at 2 meters' }],
     ['naip', { by: 'U.S. Department of Agriculture', title: 'National Agriculture Imagery Program (NAIP) aerial images, served by the USGS', url: 'https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip', read: 'data; near infrared shows where trees stand' }],
   ]],

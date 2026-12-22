@@ -22,7 +22,6 @@ For those technical pages, not started:
 **Next places to weigh** (agent). Pick a contrast with Yosemite: Zion or the Grand Canyon (layers, a river cutting down), Death Valley (stretching crust). Crater Lake was built on 2026-12-22 (owner).
 
 **Crater Lake, not done**
-- A way to look under the water: the drawing now has the real floor, with a drowned volcano (Merriam Cone) about 1,400 feet tall. (agent)
 - The Old Man of the Lake, a 30-foot log that has floated upright since at least 1896. A good small story, left out to keep the page short. (agent)
 
 **Yosemite, not done**
@@ -32,4 +31,4 @@ For those technical pages, not started:
 
 **The name.** "Geodex" is also a lifestyle app on the iOS App Store. No geology product was found. No trademark search has been done.
 
-**Publishing.** Cosmodex deploys to GitHub Pages from a workflow. Nothing is set up here yet.
+**Publishing.** Every push to `main` of github.com/cloudui/parks deploys to GitHub Pages (`.github/workflows/deploy.yml`), so pushing is publishing. No address of its own yet: Cosmodex has one.

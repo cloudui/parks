@@ -23,7 +23,7 @@ export function sceneHtml(id) {
             <h1 id="momentTitle">${name}</h1>
             <p class="here"><span id="here"></span><span id="viewSay"></span></p>
           </div>
-          <div class="views" id="views" role="group" aria-label="Where to stand"></div>
+          <div class="places"><button class="drain" id="drain" type="button" hidden></button><div class="views" id="views" role="group" aria-label="Where to stand"></div></div>
           <p class="credit onstage" id="stageCredit"></p>
           <aside class="card" id="card" hidden aria-live="polite"></aside>
         </div>

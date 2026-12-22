@@ -64,7 +64,7 @@ export async function createLand(canvas, { base, history, look = 'plate', phone 
     uFlow: { value: flow }, uAir: { value: 26000 },
     uCore: { value: floats(L.core, RedFormat) }, uFar: { value: floats(L.far, RedFormat) }, uSoft: { value: floats(S0, RGBAFormat, softData) },
     uCoreBox: { value: box(L.core) }, uFarBox: { value: box(L.far) }, uSoftBox: { value: box(S0) }, uCell: { value: new Vector3(L.core.cell, L.far.cell, S0.cell) },
-    uTime: { value: new Vector4(0, 0, 0, 0) }, uFillEase: { value: 0 }, uLook: { value: 0 }, uClock: { value: 0 }, uLakeY: { value: 0 }, uGlow: { value: 1 },
+    uTime: { value: new Vector4(0, 0, 0, 0) }, uFillEase: { value: 0 }, uLook: { value: 0 }, uClock: { value: 0 }, uLakeY: { value: 0 }, uDrain: { value: 0 }, uGlow: { value: 1 },
     uShade: { value: shadeTexture(L.core, sunV) }, uCover: { value: cover }, uCoverFar: { value: coverFar }, uSun: { value: sunV }, uEye: { value: new Vector3() },
     uSky: { value: new Vector3() }, uHaze: { value: new Vector3() }, uMark: { value: new Vector4() },
   };
@@ -140,8 +140,9 @@ export async function createLand(canvas, { base, history, look = 'plate', phone 
   const api = {
     land, camera, renderer, uniforms, scene,
     setLook(name) { const l = LOOKS[name] ?? 0; uniforms.uLook.value = l; uniforms.uSky.value.set(...SKIES[l][0]); uniforms.uHaze.value.set(...SKIES[l][1]); finish.uniforms.uInk.value = l === 0 ? .9 : l === 1 ? .12 : 0; },
-    /** t: the state the park's MOMENTS describe. history.js turns it into the shader's four numbers and the height of the lake. */
-    setTime(t) { uniforms.uTime.value.set(...history.time(t)); uniforms.uLakeY.value = history.lakeY(t); if (water) water.visible = history.lakeY(t) > 0; if (plume) plume.visible = t.plume > .01; },
+    /** t: the state the park's MOMENTS describe. history.js turns it into the shader's four numbers and the height of the lake. down: meters of water let out,
+     *  which lowers only the surface: the land stays as it is at t, where lakeY also shapes what had grown by then. */
+    setTime(t, down = 0) { uniforms.uDrain.value = down; uniforms.uTime.value.set(...history.time(t)); uniforms.uLakeY.value = history.lakeY(t); if (water) water.visible = history.lakeY(t) > 0; if (plume) plume.visible = t.plume > .01; },
     /** Nothing closer than this is drawn: the ground at your feet is too coarse to be worth showing. */
     setNear(m) { camera.near = m; finish.uniforms.uNear.value = m; },
     mark(p, r = 0) { uniforms.uMark.value.set(...(p ?? [0, 0, 0]), p ? r : 0); },

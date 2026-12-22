@@ -23,6 +23,8 @@
 .tell h1 { font-size: clamp(2.25rem, 4.3vw, 4.5rem); line-height: 1; letter-spacing: -.03em; margin: .5rem 0 .75rem; } .tell.now h1 { font-size: clamp(3rem, 7.4vw, 7.5rem); line-height: .95; letter-spacing: -.035em; white-space: nowrap; margin-top: .9rem; }
 .tell .date { font-size: 1.0625rem; font-weight: 600; } .tell .date::first-letter { text-transform: uppercase; } .tell .here { font-size: 1.0625rem; line-height: 1.4; } #here:not(:empty) + #viewSay { display: none; }
 .views { position: absolute; right: var(--edge); bottom: 2.5rem; display: flex; padding: .25rem; border-radius: 1.5rem; background: var(--page); } .views button { height: 2.5rem; padding: 0 1.05rem; border: 0; border-radius: 1.25rem; background: none; font-size: .9375rem; font-weight: 600; white-space: nowrap; } .views button:hover { color: var(--press); } .views button[aria-pressed='true'] { background: var(--green); color: #fff; }
+.drain { position: absolute; right: var(--edge); bottom: 6.1rem; height: 3rem; padding: 0 1.3rem; border: 0; border-radius: 1.5rem; background: var(--page); font-size: .9375rem; font-weight: 600; white-space: nowrap; } .drain:hover { color: var(--press); } .drain[hidden] { display: none; }
+.places { display: contents; } @media (min-width: 1081px) { .places { position: absolute; right: var(--edge); bottom: 2.5rem; display: flex; gap: .6rem; } .places > * { position: static; } }
 .credit.onstage { position: absolute; right: var(--edge); bottom: .7rem; color: #ffffffd9; } .credit.onstage a { text-decoration-color: #ffffff70; } .credit.onstage a:hover { color: #fff; } .stage.nophoto .credit.onstage { display: none; }
 
 .card { position: absolute; z-index: 4; right: var(--edge); top: 5.25rem; width: min(24rem, 38vw); max-height: calc(100% - 11.5rem); overflow: auto; overscroll-behavior: contain; padding: 1.4rem 1.5rem 1.5rem; background: var(--page); user-select: text; -webkit-user-select: text; }
@@ -66,6 +68,7 @@ figure { margin: 0; } figure img { width: 100%; height: auto; } figcaption { mar
   .stage { height: min(64svh, 38rem, 148vw); min-height: 25rem; } .shade { background: linear-gradient(#0a1712a6, #0a171200 7rem), linear-gradient(to top, #0a1712e6, #0a1712bf 11rem, #0a171200 19rem); }
   .tell { bottom: 5.4rem; max-width: calc(100% - var(--edge) * 2); } .tell h1 { font-size: 2rem; margin: .2rem 0 .45rem; } .tell.now h1 { font-size: clamp(2.75rem, 13.4vw, 5rem); } .tell .date, .tell .here { font-size: .9375rem; } .tell:not(.now) :is(.date span, #viewSay) { display: none; }
   .views { left: var(--edge); bottom: 2rem; } .views button { flex: 1; padding: 0 .3rem; font-size: .875rem; } .credit.onstage { left: var(--edge); bottom: .55rem; font-size: .75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .drain { top: 4.6rem; bottom: auto; height: 2.75rem; padding: 0 1.1rem; font-size: .875rem; }
   .wipe::before { top: 5.6rem; background: linear-gradient(#fff calc(100% - 15rem), #fff0 calc(100% - 12rem)); } .wipe i { top: 4.5rem; } .wipe span { top: 4.75rem; }
   .label b { font-size: .8125rem; padding: .22rem .6rem; }
   .card { position: fixed; z-index: 10; left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 56svh; padding: 1.25rem var(--edge) calc(1.25rem + env(safe-area-inset-bottom)); box-shadow: 0 0 0 100vmax #0a171240; }

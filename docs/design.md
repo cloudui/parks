@@ -12,7 +12,7 @@ For things that are the same from every side, such as a mineral, a hand sample o
 
 ## How you move
 
-**You stand where visitors stand.** You do not orbit a park like an object. At an overlook the eye stays put, and you look around and zoom, as with binoculars. Zoom by pinching only: scrolling always moves the page (owner, 2026-12-22). The projection shifts and the camera does not turn, so the photo and drawing stay aligned. "From above" may turn, within limits, because nobody mistakes it for a real place to stand.
+**You stand where visitors stand.** You do not orbit a park like an object. At an overlook the eye stays put, and you look around and zoom, as with binoculars. Zoom by pinching only: scrolling always moves the page (owner, 2026-12-22). The projection shifts and the camera does not turn, so the photo and drawing stay aligned. "From above" may turn, within limits, because nobody mistakes it for a real place to stand. Its drained lake (owner, 2026-12-22) is colored by depth with a line every 200 feet: in plain rock colors the volcanoes on the floor could not be made out.
 
 **Tap what you see.** Labels name what is in view, and open a card: what it is, why it looks like that, what to look for. Cards answer the question a person at the railing would ask.
 

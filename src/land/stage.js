@@ -17,7 +17,7 @@ $('momentWhy').open = wide.matches; // there is room beside the caption
 // ---- state ----
 const stage = $('stage'), canvas = $('land'), photo = $('photo'), img = photo.querySelector('img'), wipe = $('wipe'), slider = $('u');
 const query = new URLSearchParams(location.search);
-const S = { view: VIEWS[query.get('v')] ? query.get('v') : FIRST, u: clamp(parseFloat(query.get('t') ?? '1') || 0, 0, 1), pick: null, split: 0.5, x: 0, y: 0, zoom: 1, az: 0, el: 0, fly: null, playing: false };
+const S = { view: VIEWS[query.get('v')] ? query.get('v') : FIRST, u: clamp(parseFloat(query.get('t') ?? '1') || 0, 0, 1), pick: null, split: 0.5, x: 0, y: 0, zoom: 1, az: 0, el: 0, fly: null, playing: false, drain: 0, drainTo: 0 };
 let land = null, W = 1, H = 1, dirty = true, busy = false;
 const wake = () => { dirty = true; if (!busy) { busy = true; requestAnimationFrame(frame); } };
 
@@ -34,13 +34,15 @@ function timeAt(u) {
 const spell = (y) => { const r = (v) => { const p = 10 ** (Math.floor(Math.log10(v)) - 1); return Math.round(v / p) * p; }; return y < 400 ? 'Close to today' : y >= 1e6 ? `About ${+(r(y) / 1e6).toFixed(1)} million years ago` : `About ${r(y).toLocaleString('en-US')} years ago`; };
 
 // ---- the camera. At an overlook it never moves: you look around inside the view, as with binoculars, so photo and drawing stay lined up. ----
+/** How far the water is let out, 0 to 1, and in meters. Only a view with `drain` in content.js has the button, and only today. */
+const out = () => ease(S.drain), letOut = () => out() * (VIEWS[S.view].drain?.depth ?? 0), canDrain = () => !!land && !!VIEWS[S.view].drain && S.u > 0.985 && !S.fly;
 const place = ([e, n]) => [e - origin.e, origin.n - n];
 function pose(id) {
   const v = VIEWS[id], away = v.before ? history.away(timeAt(S.u).t) : 0, here = overlook(v); if (!away) return here;
   const b = overlook({ ...v, ...v.before }, true); return away >= 1 ? b : { ...lerpPose(here, b, away), air: mix(here.air, b.air, away) };
 }
 function overlook(v, back) {
-  if (v.orbit) { const o = v.orbit, [x, z] = place(o.target), a = (o.az + S.az) * D, e = clamp(o.el + S.el, 14, 70) * D, r = o.radius / S.zoom; return { p: [x - Math.sin(a) * Math.cos(e) * r, o.target[2] + Math.sin(e) * r, z + Math.cos(a) * Math.cos(e) * r], yaw: a / D, pitch: -e / D, roll: 0, f: Math.max(W * 0.86, H * 1.48), cx: W < 760 ? 0 : -W * 0.1, cy: H * (W < 760 ? 0.03 : 0.08), air: 62000 }; }
+  if (v.orbit) { const o = v.orbit, [x, z] = place(o.target), a = (o.az + S.az) * D, slim = W < 760 ? 1 : 0, by = (k) => v.drain ? out() * v.drain[k][slim] : 0, e = clamp(o.el + S.el + by('tilt'), 14, 70) * D, r = o.radius / S.zoom / (1 + by('closer')); return { p: [x - Math.sin(a) * Math.cos(e) * r, o.target[2] + Math.sin(e) * r, z + Math.cos(a) * Math.cos(e) * r], yaw: a / D, pitch: -e / D, roll: 0, f: Math.max(W * 0.86, H * 1.48), cx: W < 760 ? 0 : -W * 0.1, cy: H * ((slim ? 0.03 : 0.08) - by('lift')), air: 62000 }; }
   const [w, h] = v.size, f0 = h / 2 / Math.tan(v.vfov * D / 2), slim = back && W < 700, k = fit(v) * S.zoom * (slim ? 0.7 : 1), [x, z] = place(v.at); return { p: [x, v.eye, z], yaw: slim ? v.slim ?? v.yaw : v.yaw, pitch: v.pitch, roll: v.roll, f: f0 * k, cx: S.x * f0 * k, cy: S.y * f0 * k, k: back ? 0 : k, w, h, air: back ? 48000 : 26000 };
 }
 const fit = (v) => { const [w, h] = v.size, cover = Math.max(W / w, H / h), contain = Math.min(W / w, H / h); return Math.min(cover, contain * 2.2); };
@@ -62,14 +64,15 @@ const labels = new Map();
 for (const m of LANDMARKS) { const b = document.createElement('button'); b.type = 'button'; b.className = 'label'; b.innerHTML = `<b>${m.name}</b><i></i>`; b.hidden = true; b.onclick = () => choose(S.pick === m.id ? null : m.id); $('labels').append(b); labels.set(m.id, b); }
 /** Places the page's own furniture already fills: the title, the row of places, the photo handle and an open card. */
 function blocked() {
-  const r = stage.getBoundingClientRect(), out = []; for (const e of [document.querySelector('.band'), $('tell'), $('views'), stage.classList.contains('nophoto') ? null : wipe.querySelector('i'), W < 760 ? null : $('card')]) { if (!e || e.hidden) continue; const b = e.getBoundingClientRect(), grow = e.tagName === 'I' ? 82 : 6; out.push({ x: (b.left + b.right) / 2 - r.left, y: (b.top + b.bottom) / 2 - r.top + 12, w: b.width / 2 + grow, h: b.height + 4 }); } return out;
+  const r = stage.getBoundingClientRect(), out = []; for (const e of [document.querySelector('.band'), $('tell'), $('views'), $('drain'), stage.classList.contains('nophoto') ? null : wipe.querySelector('i'), W < 760 ? null : $('card')]) { if (!e || e.hidden) continue; const b = e.getBoundingClientRect(), grow = e.tagName === 'I' ? 82 : 6; out.push({ x: (b.left + b.right) / 2 - r.left, y: (b.top + b.bottom) / 2 - r.top + 12, w: b.width / 2 + grow, h: b.height + 4 }); } return out;
 }
 function putLabels(t) {
   const c = land.camera, M = c.projectionMatrix.clone().multiply(c.matrixWorldInverse).elements, taken = blocked(), show = [], told = $('tell').getBoundingClientRect(), box = stage.getBoundingClientRect(), under = (X, Y) => X < told.right - box.left + 6 && Y > told.top - box.top - 6;
   for (const m of LANDMARKS) {
     const b = labels.get(m.id), [x, z] = place(m.at), g = m.y ?? (m.y = land.groundAt(x, z)), y = g + m.up;
     const seen = !S.fly && m.views.includes(S.view); let ok = seen && land.iceAt(x, z, t) < y + 5 && Math.abs(land.groundAt(x, z, t) - g) < 25;
-    if (ok || seen) ok = history.shows?.(m.id, ok, { t, u: S.u, view: S.view }) ?? ok;
+    if (ok || seen) ok = history.shows?.(m.id, ok, { t, u: S.u, view: S.view, drained: S.drainTo > 0 }) ?? ok;
+    if (m.under) ok = ok && S.drain > 0 && history.lakeY(t) - letOut() < y;   // on the lake floor: named once it is dry
     const w = M[3] * x + M[7] * y + M[11] * z + M[15], X = ((M[0] * x + M[4] * y + M[8] * z + M[12]) / w * 0.5 + 0.5) * W, Y = (0.5 - (M[1] * x + M[5] * y + M[9] * z + M[13]) / w * 0.5) * H;
     if (!ok || w < 0 || X < 12 || X > W - 12 || Y < 60 || Y > H - 30 || under(X, Y)) { b.hidden = true; continue; } show.push({ m, b, X, Y });
   }
@@ -95,21 +98,23 @@ function frame(ms) {
   busy = false; const dt = Math.min(0.05, (ms - last) / 1000 || 0.016); last = ms; if (!land) return;
   if (S.playing) { const stop = MOMENTS.some((m) => Math.abs(m.u - S.u) < 0.022); S.u = Math.min(1, S.u + dt * (stop ? 0.017 : 0.085)); if (S.u >= 1) setPlaying(false); tell(); dirty = true; }
   if (S.wipeTo != null) { const d = S.wipeTo - S.split; S.split = Math.abs(d) < 0.002 ? S.wipeTo : S.split + d * Math.min(1, dt * 4); if (S.split === S.wipeTo) S.wipeTo = null; dirty = true; }
+  if (S.drain !== S.drainTo) { const d = S.drainTo - S.drain; S.drain = Math.abs(d) < dt / 4 ? S.drainTo : S.drain + Math.sign(d) * dt / 4; dirty = true; }
   if (S.fly) { S.fly.t = Math.min(1, S.fly.t + dt / S.fly.long); dirty = true; }
   if (!dirty) return; dirty = false;
   const { t } = timeAt(S.u), to = pose(S.view), P = S.fly ? lerpPose(S.fly.from, to, ease(S.fly.t)) : to; if (S.fly && S.fly.t >= 1) { S.fly = null; dirty = true; }
-  aim(P, t); land.setTime(t);
+  aim(P, t); land.setTime(t, letOut());
   const m = LANDMARKS.find((x) => x.id === S.pick); if (m && !S.fly) { const [x, z] = place(m.at); land.mark([x, land.groundAt(x, z) - m.r * 0.35, z], m.r); } else land.mark(null);
+  const tap = $('drain'); tap.hidden = !canDrain(); if (tap.hidden && S.drainTo) drain(false);
   const more = land.render({ pitch: land.camera.rotation.x + Math.atan(P.cy / P.f), fov: 2 * Math.atan(H / 2 / P.f) });
   putLabels(t); putPhoto(); const h = $('here'), words = hereWords(t); if (h.textContent !== words) h.textContent = words;
-  if (more || dirty || S.playing || S.fly || S.wipeTo != null) wake();
+  if (more || dirty || S.playing || S.fly || S.wipeTo != null || S.drain !== S.drainTo) wake();
 }
 
 // ---- words ----
 const round = (ft, to = 100) => (Math.round(ft / to) * to).toLocaleString('en-US');
 /** The thing only this drawing can tell you: what was over your head, right here, at this moment. */
 function hereWords(t) {
-  const v = VIEWS[S.view]; if (!v.at || S.fly) return ''; if (v.before && history.away(t) > .5) return 'From farther back, to fit the mountain in.'; const [x, z] = place(v.at), g = land.groundAt(x, z), i = land.iceAt(x, z, t), o = land.groundAt(x, z, t);
+  const v = VIEWS[S.view]; if (S.drainTo) return v.drain.say; if (!v.at || S.fly) return ''; if (v.before && history.away(t) > .5) return 'From farther back, to fit the mountain in.'; const [x, z] = place(v.at), g = land.groundAt(x, z), i = land.iceAt(x, z, t), o = land.groundAt(x, z, t);
   const own = history.here?.(t); if (own) return own;
   if (i > g + 15) return `You would be under about ${round((i - g) * FT)} feet of ice here, so the view has risen.`;
   if (t.old > 0 && o > g + 30) return `You would be about ${round((o - g) * FT)} feet underground here, so the view has risen.`;
@@ -125,14 +130,17 @@ function choose(id) {
   c.scrollTop = 0; c.querySelector('.shut').onclick = () => { choose(null); labels.get(id).focus({ preventScroll: true }); };
 }
 function setPlaying(on) { S.playing = on; $('play').classList.toggle('on', on); $('play').setAttribute('aria-label', on ? 'Pause' : $('play').dataset.say); if (on) { choose(null); wake(); } }
+/** Lets the water out of the lake, or back in. */
+function drain(on) { S.drainTo = on ? 1 : 0; if (still) S.drain = S.drainTo; const d = VIEWS[S.view].drain; if (d) $('drain').textContent = on ? d.undo : d.name; if (LANDMARKS.find((m) => m.id === S.pick)) choose(null); wake(); }
 function setU(u) { S.u = clamp(u, 0, 1); tell(); wake(); }
 function stand(id) {
-  const v = VIEWS[id], from = land && now && { ...now, p: [now.p[0], now.p[1] + lift, now.p[2]] }; S.view = id; Object.assign(S, { x: W < 700 ? v.narrow ?? 0 : 0, y: v.high ?? 0, zoom: 1, az: 0, el: 0, split: v.split ?? 0 }); choose(null); hold();
+  const v = VIEWS[id], from = land && now && { ...now, p: [now.p[0], now.p[1] + lift, now.p[2]] }; S.view = id; S.drain = 0; drain(false); Object.assign(S, { x: W < 700 ? v.narrow ?? 0 : 0, y: v.high ?? 0, zoom: 1, az: 0, el: 0, split: v.split ?? 0 }); choose(null); hold();
   if (from && !still) S.fly = { from, t: 0, long: 2.4 }; $('viewSay').textContent = v.say; $('views').childNodes.forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === id));
   if (v.photo) { if (!img.src.endsWith(`${v.photo}.webp`)) img.src = photoUrl(v.photo); img.alt = PHOTOS[v.photo].alt; img.style.width = `${v.size[0]}px`; img.style.height = `${v.size[1]}px`; $('stageCredit').innerHTML = creditHtml(v.photo); } wake();
 }
 
 // ---- hands ----
+$('drain').onclick = () => drain(!S.drainTo);
 for (const [id, v] of Object.entries(VIEWS)) { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = id; b.textContent = v.name; b.onclick = () => stand(id); $('views').append(b); }
 MOMENTS.forEach((m) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = m.tick; b.style.left = `${m.u * 100}%`; b.onclick = () => { setPlaying(false); glide(m.u); }; $('ticks').append(b); });
 let gliding = 0; function glide(to) { if (still) return setU(to); const from = S.u, t0 = performance.now(), long = 500 + Math.abs(to - from) * 2600, me = ++gliding; (function step(ms) { if (me !== gliding) return; const f = clamp((ms - t0) / long, 0, 1); setU(mix(from, to, ease(f))); if (f < 1) requestAnimationFrame(step); })(t0); }
@@ -163,5 +171,5 @@ try {
   if (query.get('p')) choose(query.get('p'));
 } catch (e) { console.error(e); stage.classList.add('nodraw'); $('viewSay').textContent = 'The drawing could not load here, so this is the photograph. Everything below still works.'; }
 keepOffline(Object.keys(PHOTOS).map(photoUrl));
-Object.assign(window, { __geodex: { S, land, setU, stand, choose, wake, timeAt, get now() { return now; } } });
+Object.assign(window, { __geodex: { S, land, setU, stand, choose, drain, wake, timeAt, get now() { return now; } } });
 }

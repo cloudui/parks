@@ -15,7 +15,9 @@ export const VIEWS = {
     before: { at: [564900, 4763000], eye: 2900, yaw: 139, slim: 134, pitch: 1.6, roll: 0, vfov: 30 },
     say: 'Beside Llao Rock, looking south. The missing summit stood in this sky.',
   },
-  above: { name: 'From above', orbit: { target: [573000, 4754600, 1800], radius: 17500, az: 125, el: 27 }, say: 'Not a place you can stand. Drag to turn the land.' },
+  above: { name: 'From above', orbit: { target: [573000, 4754600, 1800], radius: 17500, az: 125, el: 27 }, say: 'Not a place you can stand. Drag to turn the land.',
+    // the button that lets the water out: depth in meters, a little more than the lake has; tilt, closer and lift move the view so the floor can be seen, each [wide screen, phone]
+    drain: { name: 'Drain the lake', undo: 'Fill it up again', depth: 610, tilt: [17, 17], closer: [0.1, -0.17], lift: [0.1, 0.13], say: 'The real lake floor, mapped with sonar. Tap a name.' } },
 };
 
 /** The five moments. u is the place on the slider; state is what the drawing shows there (see history.js). `years` before today. */
@@ -37,7 +39,7 @@ export const MOMENTS = [
     why: 'The last eruption known here was about 4,800 years ago, a small dome of lava under the water. The volcano has been quiet since, and mud and sand have settled on the lake floor, in places 100 feet deep.' },
 ];
 
-/** What to look at. `at` is where the label's line touches the land; views lists where it can be seen from. */
+/** What to look at. `at` is where the label's line touches the land; views lists where it can be seen from. `under`: on the lake floor, named only once the lake is drained. */
 export const LANDMARKS = [
   { id: 'wizard', name: 'Wizard Island', at: [569720, 4754430], up: 0, r: 700, views: ['west', 'north', 'above'],
     what: 'A small volcano inside the big one, about 760 feet above the water.',
@@ -69,6 +71,21 @@ export const LANDMARKS = [
     why: 'It is some of the oldest rock here, at least 400,000 years old. It is part of one of Mount Mazama’s first cones, and the collapse uncovered it.',
     look: 'It is bigger than it looks from the rim. It is about as tall as a 15-story building.',
     facts: [['Rock', 'andesite'], ['Length', 'about 500 feet']] },
+  { id: 'merriam', name: 'Merriam Cone', at: [573580, 4756860], up: 0, r: 900, views: ['above'], under: true,
+    what: 'A whole volcano that nobody at the rim can see. It is about 1,400 feet tall, and its top is still about 500 feet under water.',
+    why: 'It grew in the first few hundred years after the mountain fell in, while the lake was filling. It probably never reached the surface.',
+    look: 'The top. Wizard Island has a crater there and this cone has none, one sign that it formed under water.',
+    facts: [['Rock', 'andesite'], ['Compared with Wizard Island', 'its top is over 1,200 feet lower']] },
+  { id: 'platform', name: 'Central platform', at: [571650, 4754290], up: 0, r: 1100, views: ['above'], under: true,
+    what: 'A broad volcano made of lava flows, near the middle of the hole.',
+    why: 'It began soon after the mountain fell in, and for a time it and Wizard Island erupted together. Where its lava ran into the young lake it broke up and built outward, a little like a river delta. As the lake rose, new deltas formed higher up and left steps. Then the water covered it.',
+    look: 'The flat top and the steep edge. The top is about 850 feet below the water, and the floor around it is roughly twice as deep.',
+    facts: [['Rock', 'andesite']] },
+  { id: 'dome', name: 'The last eruption', at: [570930, 4754580], up: 0, r: 330, views: ['above'], under: true,
+    what: 'A small dome of lava on the side of Wizard Island. As far as anyone knows, nothing has erupted here since.',
+    why: 'It came out under water about 4,800 years ago, long after the other volcanoes in the lake had stopped. This lava was thicker, so it piled up over the vent.',
+    look: 'The bump just east of the island. Its top is about 90 feet below the surface.',
+    facts: [['Rock', 'rhyodacite, the same kind as Llao Rock']] },
 ];
 
 /** The questions under the picture. */

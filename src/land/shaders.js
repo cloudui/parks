@@ -9,6 +9,7 @@ uniform sampler2D uFlow;                    // distance from the middle of the v
 uniform vec3 uCell;                        // meters per cell: core, far, soft
 uniform vec4 uTime;                        // four numbers that say what moment it is; history.js says what they mean
 uniform float uLakeY;                      // the height of the lake's surface
+uniform float uDrain;                      // meters of water let out of it, today only
 uniform float uFillEase;
 vec4 soft4(vec2 p) {
   vec2 q = clamp((p - uSoftBox.xy) / uCell.z - 0.5, vec2(0.), uSoftBox.zw - 1.001); ivec2 i = ivec2(q); vec2 f = q - vec2(i);
@@ -177,7 +178,7 @@ void main() {
 /** The lake: one flat sheet at its own height, clear in the shallows and deep blue past them. */
 export const waterVert = (history) => shared(history) + /* glsl */`
 in vec3 position; uniform mat4 viewMatrix, projectionMatrix; out vec3 vPos;
-void main() { vPos = vec3(uCoreBox.xy + position.xz * uCoreBox.zw * uCell.x, uLakeY).xzy; gl_Position = projectionMatrix * viewMatrix * vec4(vPos, 1.); }`;
+void main() { vPos = vec3(uCoreBox.xy + position.xz * uCoreBox.zw * uCell.x, uLakeY - uDrain).xzy; gl_Position = projectionMatrix * viewMatrix * vec4(vPos, 1.); }`;
 export const waterFrag = (history) => shared(history) + /* glsl */`
 in vec3 vPos; uniform vec3 uEye, uSky, uHaze; uniform float uAir; uniform vec4 uMark;
 layout(location = 0) out vec4 color; layout(location = 1) out vec4 info;
@@ -186,7 +187,7 @@ void main() {
   vec2 q = clamp((p - uCoreBox.xy) / uCell.x - 0.5, vec2(0.), uCoreBox.zw - 1.001); ivec2 i = ivec2(q); vec2 f = q - vec2(i);
   float g = mix(mix(texelFetch(uCore, i, 0).r, texelFetch(uCore, i + ivec2(1, 0), 0).r, f.x), mix(texelFetch(uCore, i + ivec2(0, 1), 0).r, texelFetch(uCore, i + ivec2(1, 1), 0).r, f.x), f.y);
   g = baseGround(s, p, g); if (uTime.x > 0.) g = smax(g, oldGround(s, p), 30.);
-  float deep = uLakeY - g; if (deep < 0.) discard;
+  float deep = uLakeY - uDrain - g; if (deep < 0.) discard;
   float far = distance(vPos, uEye); vec3 to = normalize(uEye - vPos);
   vec3 c = mix(vec3(.36, .69, .69), vec3(.13, .42, .64), smoothstep(1., 22., deep)); c = mix(c, vec3(.09, .27, .52), smoothstep(15., 120., deep));
   float wind = fbm(p / vec2(900., 260.)), glance = pow(1. - max(0., to.y), 4.);

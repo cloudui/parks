@@ -34,6 +34,11 @@ Status words are defined in `docs/facts.md`. Keys in square brackets are in `src
 | Hillman Peak about 60,000 years old | [bacon08] 61,000 give or take 8,000; [wiki-mazama] says 70,000 | confirmed |
 | Wizard Island grew as the lake rose; probably joined to the wall at first | [nps-wizard]; the second half is ours, from the shallow channel (30 to 60 ft, [nps-crla-intro]) and the lower lake | loose |
 | Phantom Ship 170 ft high, at least 400,000 years old, part of an early cone | [nps-crla-intro] [wiki-mazama] [bacon83] | confirmed. A 2009 conference abstract (GSA, paper 162574) argues for up to 930,000 |
+| Merriam Cone: about 1,400 ft tall, top about 500 ft down, no crater, a sign that it formed under water | [wiki-wizard] (1,400 and 505 ft); [dds72] gives 1,414 and 495 | confirmed |
+| Merriam Cone, the central platform and Wizard Island are andesite, from the first few hundred years; Merriam probably never reached the surface; the lake drowned the platform | [bacon02] [usgs-postcaldera] | confirmed |
+| Platform and Wizard Island built of lava deltas, with steps left as the lake rose; both vents active at once | [bacon02] [usgs-postcaldera] | confirmed |
+| Depths of the platform (mostly 820 to 880 ft, the floor around it 1,450 to 1,940) and of the last dome (about 90 ft) | [dds72] | ours |
+| The last dome: rhyodacite, about 4,800 years old, under water on the east side of Wizard Island | [bacon02] [usgs-postcaldera] | confirmed |
 
 ## Questions and the deep end
 

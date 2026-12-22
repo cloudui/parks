@@ -7,7 +7,7 @@ A sibling of [Cosmodex](https://stars.echen.io/), which does the same for the un
 ## Pages
 
 - **Yosemite Valley** (`yosemite.html`): the view from Tunnel View and Glacier Point, half photograph and half drawing, on measured terrain. Ten million years on one slider, from a shallow valley through canyon and ice to today. Below it, set the cracks in a cliff and send a glacier through, walk the Merced past Vernal and Nevada Falls, and open the deeper questions.
-- **Crater Lake** (`crater-lake.html`): the lake from its west and north rims. Bring back the 12,000-foot mountain that stood there, watch it erupt and fall in, and see the hole fill. Below it, empty the chamber under the mountain, and find out why the lake neither dries up nor spills over.
+- **Crater Lake** (`crater-lake.html`): the lake from its west and north rims. Bring back the 12,000-foot mountain that stood there, watch it erupt and fall in, and see the hole fill. From above, drain the lake to see the volcanoes on its floor. Below it, empty the chamber under the mountain, and find out why the lake neither dries up nor spills over.
 - **How this was made** (`about.html`): what is measured, worked out and guessed, that it was built with AI, its sources, and every correction.
 - **Home** (`index.html`): all 64 national parks in photographs, grouped by what shaped them, with search, pins and a relief map.
 

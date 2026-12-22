@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- head -->
+  </head>
+  <body class="park">
+    <!-- band -->
+    <main>
+      <section class="scene" id="scene" aria-label="Yosemite Valley, to look around and run through time">
+        <div class="stage" id="stage">
+          <canvas id="land" tabindex="0" role="img" aria-label="Yosemite Valley drawn from measured ground. Drag, or use the arrow keys, to look around."></canvas>
+          <div class="photo" id="photo"><img src="/photos/tunnel-view.webp" alt="Yosemite Valley from Tunnel View, with El Capitan on the left, Half Dome in the distance and Bridalveil Fall on the right" /></div>
+          <div class="labels" id="labels"></div>
+          <button class="wipe" id="wipe" type="button" role="slider" aria-label="How much of the view is photograph" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span class="l">Photo</span><i></i><span class="r">Drawing</span></button>
+          <div class="intro">
+            <h1>Yosemite Valley</h1>
+            <p id="viewSay"></p>
+          </div>
+          <div class="views" id="views" role="group" aria-label="Where to stand"></div>
+          <p class="credit onstage" id="stageCredit"></p>
+          <aside class="card" id="card" hidden aria-live="polite"></aside>
+        </div>
+        <div class="dock" id="dock">
+          <div class="when">
+            <h2>How did it get like this?</h2>
+            <div class="time">
+              <button id="play" type="button" aria-label="Play ten million years"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="go" d="M5 3l12 7-12 7z" /><path class="stop" d="M4 3h4v14H4zM12 3h4v14h-4z" /></svg></button>
+              <div class="track"><input id="u" type="range" min="0" max="1000" value="1000" aria-label="Time, from 10 million years ago to today" /><div class="ticks" id="ticks"></div></div>
+            </div>
+          </div>
+          <div class="told" aria-live="polite">
+            <p class="date" id="date"></p>
+            <h3 id="momentTitle"></h3>
+            <p id="momentText"></p>
+            <details id="momentWhy"><summary>Why?</summary><p></p></details>
+            <p class="here" id="here"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="rung" id="cracks">
+        <div class="ask">
+          <h2>Why is one cliff sheer and the next one rubble?</h2>
+          <p>Cracks. Granite is very strong, but it is crossed by natural cracks that geologists call joints. Ice grinds solid granite only slowly. To take big pieces, it needs joints that have already cut them loose. Set the cracks yourself, then send the glacier through.</p>
+        </div>
+        <div class="lab">
+          <div class="real" id="jointReal" role="group" aria-label="Set the cracks like a real place"></div>
+          <canvas id="joints" role="img" aria-label="A slice through a valley wall, cut by cracks, with a glacier beside it"></canvas>
+          <div class="knobs">
+            <label>Distance between cracks <output id="gapOut"></output><input id="gap" type="range" min="0" max="100" /></label>
+            <label id="tiltBox">Tilt of the main cracks <output id="tiltOut"></output><input id="tilt" type="range" min="0" max="60" step="1" /></label>
+            <label>Work done by the ice <output id="workOut"></output><input id="work" type="range" min="0" max="100" /></label>
+          </div>
+          <p class="say" id="jointSay" aria-live="polite"></p>
+          <p class="credit">A cartoon with simple rules, not a strength calculation: ice removes loose blocks, small blocks go first, and what is left follows the cracks.</p>
+        </div>
+      </section>
+
+      <section class="rung" id="questions"><div class="ask"><h2>What else might you wonder, standing there?</h2></div><div class="qs" id="qs"></div></section>
+
+      <section class="rung walk" id="walk">
+        <div class="ask"><h2 id="walkTitle"></h2><p id="walkIntro"></p></div>
+        <div class="river">
+          <canvas id="profile" tabindex="0" role="slider" aria-label="Place along the Merced River" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"></canvas>
+          <div class="stops" id="stops" role="group" aria-label="Stops"></div>
+          <div class="stop" id="stop" aria-live="polite"></div>
+          <p class="credit">Heights from USGS 3DEP elevation. Drawn three times steeper than it is. <span id="walkLinks"></span></p>
+        </div>
+      </section>
+
+      <section class="rung" id="deep"><div class="ask"><h2>Why, exactly?</h2><p>The deep end. Nothing above depends on it.</p></div><div class="qs" id="deeps"></div></section>
+
+      <section class="rung" id="trust">
+        <div class="ask"><h2>How much of this is real?</h2></div>
+        <div class="tiers">
+          <p><b>Measured.</b> The shape of the ground today, from U.S. Geological Survey laser and air surveys, to within a few meters. Where trees stand, from aerial images, though each tree is drawn, not surveyed. The photographs line up with the drawing because we worked out where each camera stood by matching its skyline.</p>
+          <p><b>Worked out from evidence.</b> Dates and ice levels. They come from the sources. The rocks and the last glacier are dated fairly well. The older dates could be off by a lot.</p>
+          <p><b>Drawn by guesswork.</b> The valley before the glaciers, and the surface of the ice between the few places where its height is known. The overall shape follows published reconstructions. The details are ours.</p>
+          <p><a href="./about">Sources, corrections and how this was made</a></p>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/parks/yosemite/main.js"></script>
+  </body>
+</html>

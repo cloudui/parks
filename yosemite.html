@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- head -->
+  </head>
+  <body class="park">
+    <!-- band -->
+    <main>
+      <!-- scene -->
+
+      <section class="rung" id="cracks">
+        <div class="ask">
+          <h2>Why is one cliff sheer and the next one rubble?</h2>
+          <p>Cracks. Granite is very strong, but it is crossed by natural cracks that geologists call joints. Ice grinds solid granite only slowly. To take big pieces, it needs joints that have already cut them loose. Set the cracks yourself, then send the glacier through.</p>
+        </div>
+        <div class="tabs" id="jointReal" role="group" aria-label="Set the cracks like a real place"></div>
+        <div class="lab">
+          <canvas id="joints" role="img" aria-label="A slice through a valley wall, cut by cracks, with a glacier beside it"></canvas>
+          <div class="knobs">
+            <label>Distance between cracks <output id="gapOut"></output><input id="gap" type="range" min="0" max="100" /></label>
+            <label id="tiltBox">Tilt of the main cracks <output id="tiltOut"></output><input id="tilt" type="range" min="0" max="60" step="1" /></label>
+            <label>Work done by the ice <output id="workOut"></output><input id="work" type="range" min="0" max="100" /></label>
+            <p class="result" id="jointSay" aria-live="polite"></p>
+          </div>
+          <p class="credit">Simplified: the ice removes loose blocks, small blocks go first, and what is left follows the cracks.</p>
+        </div>
+      </section>
+
+      <section class="wonder" id="questions"><h2>What else might you wonder, standing there?</h2><div id="qs"></div></section>
+
+      <section class="walk" id="walk">
+        <div class="ask"><h2 id="walkTitle"></h2><p id="walkIntro"></p></div>
+        <canvas id="profile" tabindex="0" role="slider" aria-label="Place along the Merced River" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"></canvas>
+        <div class="ground">
+          <div class="tabs" id="stops" role="group" aria-label="Stops"></div>
+          <div class="stop" id="stop" aria-live="polite"></div>
+          <p class="credit">Heights from USGS 3DEP elevation. Drawn <span id="steeper"></span> times steeper than it is. <span id="walkLinks"></span></p>
+        </div>
+      </section>
+
+      <section class="rung deep" id="deep"><div class="ask"><h2>Why, exactly?</h2><p>The deep end. Nothing above depends on it.</p></div><div id="deeps"></div></section>
+    </main>
+    <!-- foot -->
+    <script type="module" src="/src/parks/yosemite/main.js"></script>
+  </body>
+</html>

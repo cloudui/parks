@@ -1,0 +1,25 @@
+/* Shared by every page. To try other fonts or colors, change this first block and the two imports: the whole site follows. */
+@import '@fontsource-variable/newsreader/opsz.css';
+@import '@fontsource-variable/instrument-sans';
+:root {
+  --serif: 'Newsreader Variable', Georgia, serif; --sans: 'Instrument Sans Variable', system-ui, sans-serif;
+  --page: #fbfcf8; --green: #17382c; --soft: #55655d; --rule: #d6dcd3; --tint: #e9eee5; --press: #a83c10;
+  --edge: clamp(1rem, 3.2vw, 2.75rem);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; background: var(--page); color: var(--green); font: 400 1.0625rem/1.55 var(--sans); }
+h1, h2, h3 { font-family: var(--serif); font-weight: 500; font-optical-sizing: auto; line-height: 1.08; letter-spacing: -0.018em; margin: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; } a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.18em; } a:hover { color: var(--press); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--press); outline-offset: 2px; }
+img { max-width: 100%; display: block; }
+.band { display: flex; align-items: center; height: 5rem; padding: 0 var(--edge); padding-left: max(var(--edge), env(safe-area-inset-left)); }
+.band .mark { font: 500 1.75rem/1 var(--serif); letter-spacing: -0.02em; text-decoration: none; padding: 0.5rem 0; }
+.band nav { margin-left: auto; display: flex; gap: 1.3rem; font-size: 0.9375rem; font-weight: 550; } .band nav a { text-decoration: none; white-space: nowrap; padding: 0.7rem 0; } .band nav a:hover, .band nav a[aria-current] { text-decoration: underline; }
+/* where a picture opens the page, the band lies on it */
+:is(.front, .park) .band { position: absolute; inset: 0 0 auto; z-index: 3; color: #fff; } :is(.front, .park) .band a:hover { color: #fff; }
+.credit { font-size: 0.8125rem; color: var(--soft); line-height: 1.45; }
+.foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem 3rem; padding: 2.5rem var(--edge) 3rem; background: var(--tint); font-size: 1rem; } .foot p { max-width: 28rem; }
+@media (max-width: 760px) { .band { height: 4.25rem; } .band nav { gap: 1rem; font-size: 0.875rem; } .foot { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }

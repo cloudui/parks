@@ -1,0 +1,6 @@
+.about main { max-width: 50rem; margin: 0 auto; padding: clamp(1.5rem, 4vw, 3.5rem) var(--edge) 6rem; }
+.about h1 { font-size: clamp(2.5rem, 6vw, 4.25rem); line-height: 1; letter-spacing: -.03em; } .about .lead { font-size: 1.25rem; margin-top: 1rem; } .about section { margin-top: 3.25rem; } .about h2 { font-size: 2.125rem; margin-bottom: .8rem; } .about h3 { font-size: 1.375rem; margin: 1.7rem 0 .4rem; } .about p + p { margin-top: .8rem; }
+.about dl { margin: 0; } .about .tiers div { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 1.5rem; padding: .9rem 0; border-top: 1px solid var(--rule); } .about dt { font-weight: 650; } .about dd { margin: 0; }
+.about ul, .about ol { list-style: none; margin: 0; padding: 0; } .sources li { padding: .55rem 0; border-top: 1px solid var(--rule); line-height: 1.45; } .sources span { color: var(--soft); font-size: .9375rem; }
+.log li { padding: .9rem 0; border-top: 1px solid var(--rule); } .log time { font-size: .9375rem; font-weight: 650; color: var(--press); } .log del { color: var(--soft); text-decoration-color: var(--press); }
+@media (max-width: 600px) { .about .tiers div { grid-template-columns: minmax(0, 1fr); gap: .1rem; } }

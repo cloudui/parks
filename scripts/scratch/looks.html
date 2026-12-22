@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>Looks</title>
+<!-- Scratch page: the same view drawn in each look. /scripts/scratch/looks.html?look=plate|painted|aerial&v=tunnel|glacier|above&t=old,big,last,lake -->
+<style>html,body{margin:0;height:100%}canvas{width:100vw;height:100vh;display:block}</style><canvas id="c"></canvas>
+<script type="module">
+import { createLand } from '/src/land/land.js';
+const q = new URLSearchParams(location.search), V = { tunnel: [-5960, 1375, 1365, 4000, 1300, -700, 52], glacier: [3215, 2215, -45, 6800, 2350, -1650, 60], above: [-9000, 5200, 5200, 1500, 1400, -900, 40] };
+const land = await createLand(document.getElementById('c'), { base: '/terrain/yosemite', look: q.get('look') ?? 'plate' });
+const [x, y, z, a, b, c, f] = V[q.get('v') ?? 'tunnel'], t = (q.get('t') ?? '0,0,0,0').split(',').map(Number), T = { old: t[0], big: t[1], last: t[2], lake: t[3] };
+land.setTime(T); land.camera.fov = f; land.camera.position.set(x, Math.max(y, land.groundAt(x, z, T) + 60, land.iceAt(x, z, T) + 420), z); land.camera.lookAt(a, b, c); if ((q.get('v') ?? 'tunnel') === 'tunnel' && !T.old && !T.big && !T.last) { land.camera.fov = 36.62; land.camera.position.set(-5960, 1345, 1360); land.camera.rotation.set(6.13 * Math.PI / 180, -76.77 * Math.PI / 180, 0.96 * Math.PI / 180, 'YXZ'); }
+if (q.get('v') === 'above') land.uniforms.uAir.value = 60000; land.resize(innerWidth, innerHeight, 1); land.render(); window.land = land; window.ready = true;
+</script>

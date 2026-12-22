@@ -1,0 +1,5 @@
+/* What only Yosemite's page has: the color of its time, and the walk along the river. The rest is in ../park.css. */
+#u { --rail: linear-gradient(90deg, #7ba287 0 24%, #9cc4d2 36% 46%, #7ba287 55%, #9cc4d2 62% 68%, #6fa9bb 80% 84%, #44705f 95%); }
+/* the river: its measured bed is the edge of the ground the words are set on */
+.walk { --rock: #ebe5da; } .walk .ask { margin-bottom: 0; } #profile { width: 100%; height: clamp(15rem, 28vw, 27rem); display: block; touch-action: pan-y; cursor: ew-resize; } #profile:focus-visible { outline-offset: -4px; }
+.ground { background: var(--rock); padding-bottom: 2.5rem; margin-top: -1px; } .stop { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(2rem, 5vw, 5rem); margin: 2rem 0; min-height: min(42vw, 34rem); align-items: start; } .stop h3 { font-size: clamp(1.9rem, 3vw, 2.75rem); margin-bottom: .7rem; } .stop p { max-width: 36rem; } .stop .credit { max-width: none; } .stop img { max-height: 32rem; object-fit: cover; }

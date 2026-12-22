@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- head -->
+  </head>
+  <body class="park">
+    <!-- band -->
+    <main>
+      <!-- scene -->
+
+      <section class="rung" id="fall">
+        <div class="ask">
+          <h2>How does a whole mountain disappear?</h2>
+          <p>Most of it was not blown away. It fell into the space left by the molten rock underneath it. Let the rock out and see.</p>
+        </div>
+        <div class="lab">
+          <canvas id="collapse" role="img" aria-label="A slice through the volcano and the chamber of molten rock under it"></canvas>
+          <div class="knobs">
+            <label>Molten rock erupted <output id="outOut"></output><input id="out" type="range" min="0" max="1000" value="0" /></label>
+            <p class="result" id="collapseSay" aria-live="polite"></p>
+          </div>
+          <p class="credit">Simplified: the size and depth of the chamber are not to scale, and the mountain probably broke up as it fell.</p>
+        </div>
+      </section>
+
+      <section class="wonder" id="questions"><h2>What else might you wonder, standing there?</h2><div id="qs"></div></section>
+
+      <section class="rung" id="lake">
+        <div class="ask"><h2 id="lakeTitle"></h2><p id="lakeIntro"></p></div>
+        <div class="lab">
+          <canvas id="fill" role="img" aria-label="A slice through Crater Lake from west to east, with Wizard Island and the water's level"></canvas>
+          <div class="knobs">
+            <label>Rain and snow <output id="wetOut"></output><input id="wet" type="range" min="60" max="140" value="100" /></label>
+            <label>Since the mountain fell <output id="yearOut"></output><input id="year" type="range" min="0" max="1500" step="10" value="1000" /></label>
+            <p class="result" id="lakeSay" aria-live="polite"></p>
+          </div>
+          <p class="credit">The land and the lake’s floor are measured. <span id="lakeScale"></span> The leaking layer is really to the northeast, just out of this slice.</p>
+        </div>
+      </section>
+
+      <section class="rung deep" id="deep"><div class="ask"><h2>Why, exactly?</h2><p>The deep end. Nothing above depends on it.</p></div><div id="deeps"></div></section>
+    </main>
+    <!-- foot -->
+    <script type="module" src="/src/parks/crater-lake/main.js"></script>
+  </body>
+</html>

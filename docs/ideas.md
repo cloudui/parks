@@ -1,0 +1,35 @@
+# Ideas and open questions
+
+From the owner's brief, unless marked (agent).
+
+**The larger plan.** Two ways in, linked both ways: *Explore a place* (parks) and *Explore the Earth* (processes: glaciers, plates, volcanoes, minerals, deep time). The parks lead the front page now.
+
+**Parks page (owner, 2026-12-21).** Built as the front page: all 64 parks in photographs, grouped by what shaped them, with search, pins and a map. The owner chose this look from three mockups (https://claude.ai/artifact/Wea19vCJVkBxrSQ33Bi5NT) and wants it to be a pretty experience, unlike the usual park site. Fonts and colors may still change. The Yosemite and about pages got the same look on 2026-12-22. The front and Yosemite pages these replaced are in `scripts/scratch/` (`front-before`, `yosemite-before`). Next for it, all (agent):
+- Pinning a park could save its page for use without signal.
+- "Near me", and parks along a route.
+
+**Two depths (owner, 2026-12-21).** Park pages are for the normal person, and that is the part being built now. Minerals, Bowen's reaction series, crystal structures and the like get their own more technical pages later, under *Explore the Earth*, with diagrams and proper drawings. Park pages may link to them and must not depend on them.
+
+**What each side is for (owner, 2026-12-22).** The parks are the face: the part most people will find useful. Minerals and the rest are the companion to Cosmodex: things the owner finds interesting, for their own sake, with no need to connect to a park. Same site, later. Also mentioned for that side: seismographs, tsunamis, volcanoes.
+
+**A page for each famous place (agent, 2026-12-22; the owner said not now).** "How was El Capitan formed?" as its own page, so that a search can land on it. Today that answer is only in a card on the Yosemite page, with no address of its own.
+
+For those technical pages, not started:
+- Bowen's reaction series: why minerals form in order, and so why quartz-rich rock is the last to freeze.
+- Crystal structures and minerals. 3D you can turn is fair here (`docs/design.md`).
+- A real rock to turn in the hand: granite beside diorite, with the crystals named. (agent)
+
+**Next places to weigh** (agent). Pick a contrast with Yosemite: Zion or the Grand Canyon (layers, a river cutting down), Death Valley (stretching crust). Crater Lake was built on 2026-12-22 (owner).
+
+**Crater Lake, not done**
+- A way to look under the water: the drawing now has the real floor, with a drowned volcano (Merriam Cone) about 1,400 feet tall. (agent)
+- The Old Man of the Lake, a 30-foot log that has floated upright since at least 1896. A good small story, left out to keep the page short. (agent)
+
+**Yosemite, not done**
+- El Capitan's great rock avalanche, about 3,600 years ago. Source found: Stock and Uhrhammer 2010.
+- Tested on a real phone, in sunlight. So far only a phone-sized browser on a Mac.
+- A geologist's eye.
+
+**The name.** "Geodex" is also a lifestyle app on the iOS App Store. No geology product was found. No trademark search has been done.
+
+**Publishing.** Cosmodex deploys to GitHub Pages from a workflow. Nothing is set up here yet.

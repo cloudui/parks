@@ -11,10 +11,13 @@ const byName = Object.fromEntries(PARKS.map((p) => [p.id, p]));
 const ORDER = [...PARKS].sort((a, b) => !!b.guide - !!a.guide || a.name.localeCompare(b.name));
 
 export function openingHtml() {
-  const p = byName[OPENING.lead], c = PHOTOS[p.id];
+  const p = byName[OPENING.lead], c = PHOTOS[p.id], about = (q) => `<b>${q.name}, ${q.state}</b><span>${q.why}</span>`;
+  // the other pictures' words lie unseen under the first, so the block is as tall as the longest and the headline holds still as they take turns
+  const room = OPENING.next.map((id) => `<p class="room" aria-hidden="true">${about(byName[id])}</p>`).join('');
   return `<section class="open" aria-label="Opening picture">
         <div class="pics"><img class="on" src="${opening(p.id)}" alt="${esc(c.alt)}" fetchpriority="high" /></div>
-        <div class="say"><h1>${OPENING.says}</h1><p class="about"><b>${p.name}, ${p.state}</b><span>${p.why}</span></p><a class="go" href="./${p.guide}">Open the ${p.name} guide</a></div>
+        <div class="say"><h1>${OPENING.says}</h1><div class="about"><p>${about(p)}</p>${room}</div><a class="go" href="./${p.guide}">Open the ${p.name} guide</a></div>
+        <p class="turns"><button type="button" aria-label="Pause the pictures"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="stop" d="M8.5 5.5v13M15.5 5.5v13"/><path class="play" d="M8 5v14l11-7z"/></svg></button><span>1 of ${OPENING.next.length + 1}</span></p>
         <p class="by">${creditHtml(p.id)}</p>
       </section>`;
 }

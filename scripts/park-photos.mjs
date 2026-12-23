@@ -11,7 +11,7 @@ import { PHOTOS } from '../src/front/photos.js';
 import { FORCES, OPENING } from '../src/front/content.js';
 
 const root = new URL('../', import.meta.url).pathname, raw = `${root}data/raw/parks/`, out = `${root}public/parks/`; mkdirSync(raw, { recursive: true }); mkdirSync(out, { recursive: true });
-const leads = new Set([OPENING, ...FORCES].map((f) => f.lead)), only = process.argv.slice(2), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const leads = new Set([OPENING.lead, ...OPENING.next, ...FORCES.map((f) => f.lead)]), only = process.argv.slice(2), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const contact = process.env.WAYSIDE_CONTACT;
 const get = async (c, to) => { // the image server keeps files by the hash of their name, and makes copies only at set widths
   if (!contact) throw new Error('not here yet, and WAYSIDE_CONTACT is not set');

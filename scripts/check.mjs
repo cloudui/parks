@@ -28,7 +28,7 @@ for (const f of readdirSync(`${root}public/photos`)) ok(CREDITS[f.replace('.webp
 for (const G of Object.values(GUIDES)) { const used = [...G.LANDMARKS, ...G.QUESTIONS, ...(G.WALK?.stops ?? []), ...Object.values(G.VIEWS)].map((x) => x.photo).filter(Boolean); for (const id of used) ok(G.PHOTOS[id], `photo ${id} is used but not described`); for (const id of Object.keys(G.PHOTOS)) ok(used.includes(id), `photo ${id} is described but not used`); }
 
 // ---- the front page: every park has a source, a place on the map, and a credited photograph in each size ----
-const forces = new Set(FORCES.map((f) => f.id)), leads = new Set([OPENING, ...FORCES].map((f) => f.lead)); ok(new Set(PARKS.map((p) => p.id)).size === PARKS.length, 'a park is listed twice');
+const forces = new Set(FORCES.map((f) => f.id)), leads = new Set([OPENING.lead, ...OPENING.next, ...FORCES.map((f) => f.lead)]); ok(new Set(PARKS.map((p) => p.id)).size === PARKS.length, 'a park is listed twice');
 for (const p of PARKS) {
   const c = PARK_PHOTOS[p.id], [x, y] = AT[p.id] ?? []; ok(SOURCES[`park-${p.id}`] || p.guide, `${p.name} has no source`); ok(p.by.every((b) => forces.has(b)), `${p.name} is in a group that does not exist`); ok(x > 0 && y > 0 && x < SIZE[0] && y < SIZE[1], `${p.name} is not on the map: run scripts/us-map.mjs`);
   ok(p.why.length <= 130 && /[.]$/.test(p.why), `${p.name}: the reason is too long, or does not end in a period`); if (p.guide) ok(PAGES[`${p.guide}.html`], `${p.name} links to a guide that does not exist`);

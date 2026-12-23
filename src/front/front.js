@@ -12,16 +12,41 @@ const KEY = 'wayside-parks', load = () => { try { return JSON.parse(localStorage
 const pins = new Set(load().filter((id) => park[id])), at = { by: '', find: '', view: 'photos', dot: OPENING.lead };
 
 // ---- the opening picture ----
-const pics = $('.pics'); let turn = 0;
-async function open(f) {
-  const { says, lead } = f ?? OPENING, p = park[lead], mine = ++turn;
-  $('.say h1').textContent = says; $('.say b').textContent = `${p.name}, ${p.state}`; $('.say span').textContent = p.why; const go = $('.say .go'); go.hidden = !p.guide; if (p.guide) { go.href = `./${p.guide}`; go.textContent = `Open the ${p.name} guide`; } $('.open .by').innerHTML = creditHtml(lead);
+// With no group chosen, the pictures in ROUND take turns. `own` is false while a group's picture is up instead.
+const ROUND = [OPENING.lead, ...OPENING.next], STAY = 7000, pics = $('.pics'), go = $('.say .go'), turns = $('.turns');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, hero = $('.open'), said = $('.about p');
+const now = { turn: 0, spot: 0, own: true, paused: calm || !!navigator.connection?.saveData, seen: true, held: false, timer: 0 }; // reduced motion and data saving start paused
+// A group's picture, at once. Or, with no group, the round's picture at `spot`: when the timer asks (`wait`), nothing changes until it has loaded.
+async function open(f, spot = 0, wait = false) {
+  const lead = f ? f.lead : ROUND[spot], p = park[lead], mine = ++now.turn, more = !f && !p.guide && force[p.by[0]];
+  const words = () => {
+    $('.say h1').textContent = (f ?? OPENING).says; $('b', said).textContent = `${p.name}, ${p.state}`; $('span', said).textContent = p.why; $('.by', hero).innerHTML = creditHtml(lead); hero.classList.remove('turning');
+    // a park with no guide yet leads to the other parks shaped the same way
+    go.hidden = !p.guide && !more; go.classList.toggle('more', !p.guide);
+    if (p.guide) { go.href = `./${p.guide}`; go.textContent = `Open the ${p.name} guide`; } else if (more) { go.href = `#${more.id}`; go.textContent = `Parks ${more.says[0].toLowerCase()}${more.says.slice(1)}`; }
+    now.own = !f; if (!f) now.spot = spot; turns.hidden = !!f; $('span', turns).textContent = `${now.spot + 1} of ${ROUND.length}`;
+  };
   const img = new Image(); img.src = opening(lead); img.alt = PHOTOS[lead].alt;
-  try { await img.decode(); } catch { /* shown when it arrives */ }
-  if (mine !== turn) return; // another was chosen while this one loaded
+  if (!wait) words();
+  let ok = true; try { await img.decode(); } catch { ok = false; /* a group's picture is shown when it arrives */ }
+  if (mine !== now.turn || (wait && !(ok && going()))) return; // another was chosen while this one loaded, or the turns stopped
+  if (wait) { if (!calm) { hero.classList.add('turning'); await new Promise((r) => setTimeout(r, 300)); if (mine !== now.turn) return; } words(); }
   pics.append(img); img.getBoundingClientRect(); img.classList.add('on');
   const old = $$('img', pics).slice(0, -1); old.forEach((o) => { o.alt = ''; }); setTimeout(() => old.forEach((o) => o.remove()), 900);
 }
+// The turns stop where they would be a nuisance or a waste: off screen, behind the larger picture, or with the pointer on the button they would change.
+const going = () => now.own && !now.paused && now.seen && !now.held && !document.hidden && !$('.big').open;
+function arm() {
+  clearTimeout(now.timer); if (!going()) return; const next = (now.spot + 1) % ROUND.length;
+  new Image().src = opening(ROUND[next]); // fetched while this one is up, and only one ahead
+  now.timer = setTimeout(async () => { await open(null, next, true); arm(); }, STAY);
+}
+function pause(on) { now.paused = on; turns.classList.toggle('paused', on); $('button', turns).setAttribute('aria-label', on ? 'Play the pictures' : 'Pause the pictures'); arm(); }
+$('button', turns).addEventListener('click', () => pause(!now.paused));
+for (const [on, off] of [['pointerenter', 'pointerleave'], ['focus', 'blur']]) { go.addEventListener(on, () => { now.held = true; arm(); }); go.addEventListener(off, () => { now.held = false; arm(); }); }
+document.addEventListener('visibilitychange', arm);
+new IntersectionObserver(([e]) => { now.seen = e.isIntersecting; arm(); }, { threshold: 0.35 }).observe(hero);
+go.addEventListener('click', (e) => { if (!go.classList.contains('more')) return; e.preventDefault(); const b = $(`.forces [data-force="${go.hash.slice(1)}"]`); b.click(); b.focus({ preventScroll: true }); scrollTo({ top: hero.offsetHeight }); });
 
 // slides a strip sideways until one thing in it is in the middle, without moving the page
 const middle = (strip, el) => { const a = strip.getBoundingClientRect(), b = el.getBoundingClientRect(); strip.scrollBy({ left: b.left + b.width / 2 - a.left - a.width / 2, behavior: 'instant' }); };
@@ -46,7 +71,7 @@ const toList = () => { const bar = $('.bar'); if (bar.getBoundingClientRect().to
 
 $('.forces').addEventListener('click', (e) => {
   const b = e.target.closest('[data-force]'); if (!b) return;
-  at.by = b.dataset.force; at.find = $('.find input').value = ''; show(); if (at.by !== 'pinned') open(force[at.by]); toList(); middle($('.forces'), b);
+  at.by = b.dataset.force; at.find = $('.find input').value = ''; show(); if (at.by !== 'pinned') { open(force[at.by]); arm(); } toList(); middle($('.forces'), b);
 });
 $('.find input').addEventListener('input', (e) => { at.find = e.target.value.trim(); if (at.find && at.by) at.by = ''; show(); });
 $('.find input').addEventListener('focus', () => { const y = $('.open').offsetHeight; if (scrollY < y) scrollTo({ top: y }); });
@@ -69,9 +94,10 @@ const big = $('.big');
 function see(id) {
   const p = park[id], c = PHOTOS[id];
   big.setAttribute('aria-label', p.name); big.innerHTML = `<img src="${large(id)}" width="${c.w}" height="${c.h}" alt="${c.alt.replace(/"/g, '&quot;')}" /><div class="side">${words(p)}${p.by.length ? `<p class="also">Shaped by ${p.by.map((b) => `<button type="button" data-go="${b}">${force[b].name.toLowerCase()}</button>`).join(' and ').replace(' and ', p.by.length > 2 ? ', ' : ' and ')}</p>` : ''}<p class="credit">${creditHtml(id)}</p></div><button type="button" class="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>`;
-  big.showModal();
+  big.showModal(); arm();
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-see]'); if (b) see(b.dataset.see); });
+big.addEventListener('close', arm);
 big.addEventListener('click', (e) => { if (e.target === big || e.target.closest('.close')) big.close(); const g = e.target.closest('[data-go]'); if (g) { big.close(); $(`.forces [data-force="${g.dataset.go}"]`).click(); } });
 
 // ---- the map ----
@@ -84,4 +110,4 @@ $('.map').addEventListener('click', (e) => { const d = e.target.closest('.dot');
 
 // ---- start: an address such as #ice or #volcano-map opens there ----
 const hash = location.hash.slice(1).split('-'); if (hash.includes('map')) at.view = 'map'; const f0 = hash.find((h) => force[h] || h === 'pinned'); if (f0) { at.by = f0; if (force[f0]) open(force[f0]); }
-show(); if (at.by) middle($('.forces'), $(`[data-force="${at.by}"]`)); addEventListener('load', () => keepOffline(['./us-relief.webp']));
+show(); pause(now.paused); if (at.by) middle($('.forces'), $(`[data-force="${at.by}"]`)); addEventListener('load', () => keepOffline(['./us-relief.webp']));

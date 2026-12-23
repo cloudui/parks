@@ -12,6 +12,19 @@ The aim is close to right, never plainly wrong, and open about the difference.
 - **Shapes are claims too.** Ice in the wrong place is a wrong statement. Check drawn levels against published ones (`scripts/check.mjs` does the known ones).
 - When it is unsettled, say so in one sentence, and say what the sides are.
 
+## Textbooks: the backbone for processes, not for places (owner, 2026-12-22)
+
+How a glacier carves or a caldera falls in is explained the same way on every page, starting from a textbook and checked against a second source. Dates, sizes and what happened at one place come from USGS, the Park Service and papers, never from a textbook alone. Example: Alley's course, good on processes, has Crater Lake erupting about 6,600 years ago and its rock "blown away"; the sources in our ledger say 7,700 and that it fell in.
+
+Copies are in `data/raw/books/` (not in git), with the text beside each. Use their facts, not their wording or figures; all but Earle also bar commercial reuse.
+
+| Book | Good for | From |
+| --- | --- | --- |
+| Neser, *Introduction to Earth Science*, 2nd ed., 2025, CC BY-NC-SA | first choice: the newest and broadest | https://doi.org/10.21061/introearthscience2e, low resolution PDF |
+| Earle, *Physical Geology*, 1st ed., 2015, CC BY | minerals, Bowen's series. The 2nd ed. (2019) is at https://opentextbc.ca/physicalgeology2ed/, which refuses automated reading | University of Washington copy |
+| Alley, *Geology of the National Parks* (Penn State GEOSC 10), CC BY-NC-SA | processes told through parks | https://www.e-education.psu.edu/geosc10/, printable version |
+| Marshak, *Earth: Portrait of a Planet*, 6th ed., 2019 | the order to explain things in, and a second source for processes. Commercial: never copy it into the repo | the owner's copy, in `~/Documents/books/ESS/`. 1,025 pages: extract only the pages needed |
+
 ## The path
 
 1. **Research.** Put each claim in `docs/facts/<place>.md` with its source key and status. Add the source to `src/record/sources.js`, saying how it was read (in full, abstract, page).

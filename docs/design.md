@@ -42,6 +42,7 @@ Same fonts, colors and controls as the front page (owner, 2026-12-22). What is i
 - White words on the picture sit in the lower left, over a dark fade that is strongest there. Keep the fade off the rest, or the drawing turns to mud. Labels and controls on a picture are solid pills.
 - A label whose point falls behind the headline is hidden, so choose points for landmarks that clear it.
 - Photographs of the questions run off the page, left and right by turns, with the answer beside them. Do not use one photograph twice in the body of the page.
+- **What should you look for?** comes right under the stage: landmarks in rows of three, photographs all cut to 4 by 3 so the rows line up, and on a phone a strip to swipe. Its words are the landmark cards' own. Its button goes back up to the view, at that landmark.
 - A diagram has no frame. The river's bed is the edge of the ground the text below is set on.
 - Each place should look like itself. Red rock country should not inherit Yosemite's colors: give its page its own.
 

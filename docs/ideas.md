@@ -10,7 +10,7 @@ From the owner's brief, unless marked (agent).
 
 **Two depths (owner, 2026-12-21).** Park pages are for the normal person, and that is the part being built now. Minerals, Bowen's reaction series, crystal structures and the like get their own more technical pages later, under *Explore the Earth*, with diagrams and proper drawings. Park pages may link to them and must not depend on them.
 
-**What each side is for (owner, 2026-12-22).** The parks are the face: the part most people will find useful. Minerals and the rest are the companion to Cosmodex: things the owner finds interesting, for their own sake, with no need to connect to a park. Same site, later. Also mentioned for that side: seismographs, tsunamis, volcanoes.
+**What each side is for (owner, 2026-12-22).** The parks are the face: the part most people will find useful. Minerals and the rest are the companion to Cosmodex: things the owner finds interesting, for their own sake, with no need to connect to a park. Same site, later (since then the owner has leaned toward a site of its own, named Geodex). Also mentioned for that side: seismographs, tsunamis, volcanoes.
 
 **A page for each famous place (agent, 2026-12-22; the owner said not now).** "How was El Capitan formed?" as its own page, so that a search can land on it. Today that answer is only in a card on the Yosemite page, with no address of its own.
 
@@ -29,6 +29,6 @@ For those technical pages, not started:
 - Tested on a real phone, in sunlight. So far only a phone-sized browser on a Mac.
 - A geologist's eye.
 
-**The name.** "Geodex" is also a lifestyle app on the iOS App Store. No geology product was found. No trademark search has been done.
+**The name.** Wayside (owner, 2026-12-22), after the panels at park overlooks that explain the view. Short, real words beat blends and phrases: the owner turned down Lay of the Land, The Long View and Landmade. Planned address: wayside.earth, not bought yet. A quick search found no parks or travel product of that name; no trademark search has been done. Geodex is kept for the minerals side.
 
 **Publishing.** Every push to `main` of github.com/cloudui/parks deploys to GitHub Pages (`.github/workflows/deploy.yml`), so pushing is publishing. No address of its own yet: Cosmodex has one.

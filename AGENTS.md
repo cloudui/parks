@@ -1,6 +1,6 @@
-# Geodex
+# Wayside
 
-A field guide to the Earth: real landscapes, explained from what you can see. Sibling of Cosmodex (`../stars`), which does this for the universe. The owner sets direction; AI agents (Claude, Codex) write the code and the words. This file is the shared brief for all of them. `CLAUDE.md` only imports it.
+A guide to the US national parks: real landscapes, explained from what you can see. Called Geodex until 2026-12-22; that name is kept for a later site on minerals and the like. Sibling of Cosmodex (`../stars`), which does this for the universe. The owner sets direction; AI agents (Claude, Codex) write the code and the words. This file is the shared brief for all of them. `CLAUDE.md` only imports it.
 
 Keep this file short: it is loaded into every session. Detail goes in `docs/`, and is read when the work needs it.
 

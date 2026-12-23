@@ -10,7 +10,7 @@ import { utm } from './lib/geo.mjs';
 /** Each park's raw elevation: the file, its north-west corner, and its UTM zone. */
 const DEMS = { yosemite: ['data/raw/dem-wide-10m.tif', 258000, 4192000, 11], 'crater-lake': ['data/raw/crater-lake/dem-10m.tif', 557000, 4771000, 10] };
 const [, , park, photo, lat, lon, up = '3', head0, view0 = '65', pale] = process.argv;
-const bmp = `/tmp/geodex-match-${process.pid}.bmp`;
+const bmp = `/tmp/wayside-match-${process.pid}.bmp`;
 execFileSync('sips', ['-Z', '1280', '-s', 'format', 'bmp', photo, '--out', bmp], { stdio: 'ignore' });
 const b = readFileSync(bmp); execFileSync('rm', [bmp]);
 const off = b.readUInt32LE(10), W = b.readInt32LE(18), Hs = b.readInt32LE(22), H = Math.abs(Hs), bpp = b.readUInt16LE(28) / 8, row = Math.ceil(W * bpp / 4) * 4;

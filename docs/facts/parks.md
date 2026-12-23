@@ -10,6 +10,7 @@ Status words are defined in `docs/facts.md`. Each sentence rests on the one page
 | Each park's state and position | [parks-places] | sourced; the dot is one point in the park, checked by eye on the map |
 | State outlines | [us-atlas] | data |
 | The shaded land on the map | [3dep] | data, shaded by `scripts/us-map.mjs`. Heights are exaggerated. Alaska and Hawaii are at other scales; American Samoa and the Virgin Islands are only named spots |
+| A wayside is an outdoor panel in a park that explains the view in front of you | [nps-wayside] | confirmed. It means panels with words and pictures, not direction signs |
 | Which group a park belongs to | the page cited for the park | ours: a judgment, main cause first |
 
 The groups are simpler than the land. **Ice** counts where it cut the land, not where it only supplied sand. **The sea** means limestone laid down in a shallow sea, reefs included: many other parks have some old sea floor in them. **Rivers and rain** includes frost.

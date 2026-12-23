@@ -51,7 +51,7 @@ Traps already met:
 | `hawaii.tif` | EPSG 4326, -160.6,18.7,-154.6,22.5, 1200 x 812 |
 | `states-10m.json` | `https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/states-10m.json` |
 
-`scripts/park-photos.mjs` fetches what `src/front/photos.js` lists and makes the sizes in `public/parks/`. Copy a photo's author and license from its page on Commons, and check that the picture was taken in the park: a good-looking one of Death Valley turned out to show the valley next door. The script needs `GEODEX_CONTACT`, a web page or email the owner chose: Wikimedia refused these downloads until they said how to reach whoever runs them. With it, a photo takes about two seconds. Never run two at once.
+`scripts/park-photos.mjs` fetches what `src/front/photos.js` lists and makes the sizes in `public/parks/`. Copy a photo's author and license from its page on Commons, and check that the picture was taken in the park: a good-looking one of Death Valley turned out to show the valley next door. The script needs `WAYSIDE_CONTACT`, a web page or email the owner chose: Wikimedia refused these downloads until they said how to reach whoever runs them. With it, a photo takes about two seconds. Never run two at once.
 
 ## Offline
 

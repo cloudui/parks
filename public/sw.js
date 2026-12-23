@@ -1,9 +1,9 @@
 // Keeps a visited page working with weak signal or none: people read this standing in the park.
 // Pages: the network first, the saved copy if that fails. Built files (their names change when they do): the saved copy first.
 // Everything else (terrain, photos): the saved copy at once, refreshed behind it for next time.
-const CACHE = 'geodex-1';   // on github.io other sites share this address, so only ever delete our own copies
+const CACHE = 'wayside-1', OLD = 'geodex-1';   // on github.io other sites share this address, so only ever delete our own copies
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((all) => Promise.all(all.filter((k) => k.startsWith('geodex-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((all) => Promise.all(all.filter((k) => k === OLD || (k.startsWith('wayside-') && k !== CACHE)).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 const save = async (req, res) => { if (res.ok && res.type === 'basic') await (await caches.open(CACHE)).put(req, res.clone()); return res; };
 self.addEventListener('fetch', (e) => {
   const { request: r } = e, u = new URL(r.url); if (r.method !== 'GET' || u.origin !== location.origin) return;

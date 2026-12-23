@@ -24,6 +24,7 @@ Status words are defined in `docs/facts.md`. Keys in square brackets are in `src
 | --- | --- | --- |
 | El Capitan Granite, Taft Granite and the diorites are 106 to 103 million years old, built in batches | [putnam] | sourced; the reviewer found 102 to 108 elsewhere |
 | Dark "North America" is diorite that pushed into the granite | [nps-granite] | confirmed; sources disagree on how much later |
+| The dark patch is on the southeast face, in morning sun | [nps-granite]; the photograph `el-capitan-wall` | confirmed by the reviewer |
 | Half Dome Granodiorite was built over about 4 million years, within a suite 95 to 85 million years old | [coleman] | sourced |
 | Diorite of the Rockslides is the most closely cracked rock | [b182] | confirmed |
 | More quartz, wider-spaced cracks | [b182] | sourced as a pattern; the cause is open |
@@ -42,6 +43,8 @@ Status words are defined in `docs/facts.md`. Keys in square brackets are in `src
 | Waterfall heights | [nps-falls] | confirmed; the terrain agrees to about 30 ft |
 | Happy Isles, July 1996: about 30,000 cubic meters, 1,000 trees, one death | [nps-rockfall] | confirmed |
 | Middle Brother, 1987: about 20,000 cubic meters, not 600,000 | [guerin] | confirmed. The park's page still ranks it larger |
+| El Capitan more than 3,000 ft high | elevation data: about 3,450 ft from the top to the lowest floor nearby | ours |
+| Largest ice over the Cathedral Rocks with "a few hundred feet to spare" | our drawing of the ice, about 370 ft over the highest summit | ours, and the ice there is guesswork |
 | Cliff wear over 40 years: El Capitan 0.86, Middle Brother 1.67 mm a year | [guerin] | confirmed |
 | One slab moved out and back daily by nearly half an inch | [collins] | sourced |
 
@@ -55,6 +58,7 @@ Status words are defined in `docs/facts.md`. Keys in square brackets are in `src
 | Tunnel View camera: median skyline error 1.4 pixels of 1,280 | matching | ours |
 | Glacier Point camera: median 1.2 pixels, worst fifth over 4.5 | matching | ours |
 | The Bridalveil Fall picture is cut from the Tunnel View photograph (`data/raw/tunnel-view-ef5-01.jpg`, 1,560 by 1,040 from 2,290 across and 1,380 down); the notch above the fall is the end of its valley | the photograph; the notch as in the Bridalveil row above | confirmed |
+| Pictures in "What should you look for?" show what they claim | each file's page on Wikimedia Commons, compared with other photographs. `cathedral-rocks` shows the middle and lower rocks; the highest is behind, and the spire at far left is not one of the three. `yosemite-falls` is cut from a wider picture | confirmed by the reviewer |
 | How much the river diagram exaggerates | worked out on the page from its size (`river.js`) | ours |
 
 ## Drawn, not known

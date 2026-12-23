@@ -1,9 +1,9 @@
 {
-  "name": "geodex",
+  "name": "wayside",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "A field guide to the Earth: textbook diagrams you can poke",
+  "description": "A guide to the US national parks: how each one got its shape",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

@@ -8,7 +8,7 @@ const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => 
 const park = Object.fromEntries(PARKS.map((p) => [p.id, p])), force = Object.fromEntries(FORCES.map((f) => [f.id, f]));
 const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036fʻ‘’'.]/g, '').replace(/[–-]/g, ' ').toLowerCase();
 const text = Object.fromEntries(PARKS.map((p) => [p.id, plain(`${p.name} ${p.state}`)]));
-const KEY = 'geodex-parks', load = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? []; } catch { return []; } };
+const KEY = 'wayside-parks', load = () => { try { return JSON.parse(localStorage.getItem(KEY) ?? localStorage.getItem('geodex-parks') /* the site's first name */) ?? []; } catch { return []; } };
 const pins = new Set(load().filter((id) => park[id])), at = { by: '', find: '', view: 'photos', dot: OPENING.lead };
 
 // ---- the opening picture ----

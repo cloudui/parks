@@ -28,6 +28,8 @@ Status words are defined in `docs/facts.md`. Keys in square brackets are in `src
 | --- | --- | --- |
 | Wizard Island about 760 ft above the lake, crater 70 to 90 ft deep and a few hundred feet across, kept open by small explosions | [nps-crla-intro]: 767, 90 and 300 ft. [nps-wizard]: about 70 deep, under 500 across | loose |
 | Mount Scott about 8,930 ft, highest in the park | elevation data, [usgs-mazama] for its age | ours |
+| The lost summit was to the right of Mount Scott from the Watchman, to its left from Discovery Point and Rim Village | bearings on our elevation data and our drawn summit, whose place nobody knows exactly | ours |
+| Pictures in "What should you look for?" show what they claim | each file's page on Wikimedia Commons, compared with other photographs. `merriam-cone` is our own drawing, and says so | confirmed by the reviewer |
 | Sun Notch 1.7 miles southwest of Kerr Notch | elevation data | ours |
 | Llao Rock up to about 1,200 ft thick, rhyodacite | [wiki-mazama] | confirmed. That is its thickest part |
 | Hillman Peak: a side cone cut in half, its pipe exposed; about 1,980 ft over the lake, highest on the rim | [williams42] [nps-crla-intro] | confirmed |

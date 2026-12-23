@@ -41,10 +41,11 @@ export const MOMENTS = [
 
 /** What to look at. `at` is where the label's line touches the land; views lists where it can be seen from. */
 export const LANDMARKS = [
-  { id: 'elcap', name: 'El Capitan', at: [267590, 4179290], up: 0, r: 620, views: ['tunnel', 'above'], photo: 'el-capitan',
+  { id: 'elcap', name: 'El Capitan', at: [267590, 4179290], up: 0, r: 620, views: ['tunnel', 'above'], photo: 'el-capitan-wall',
+    ask: 'Why is El Capitan one sheer wall?',
     what: 'A single wall of granite more than 3,000 feet high.',
     why: 'Granite breaks along cracks, and El Capitan has very few. Glaciers pushed past it again and again and found almost nothing to pull loose. The small pile of fallen rock at its foot, for so tall a cliff, tells the same story.',
-    look: 'On the shaded east side, a dark patch roughly the shape of North America. It is diorite, a darker rock that pushed into the granite as melt.',
+    look: 'A dark patch on the southeast face, the right-hand side from the valley. It is roughly the shape of North America. It is diorite, a darker rock that pushed into the granite as melt.',
     facts: [['Rock', 'El Capitan Granite, with paler Taft Granite at the top'], ['Age', '106 to 103 million years'], ['Largest ice', 'reached near the brow, not over it']] },
   { id: 'rockslides', name: 'The Rockslides', at: [265900, 4178960], up: 0, r: 520, views: ['tunnel', 'above'],
     what: 'The broken slope to the left of El Capitan, streaked with loose rock.',
@@ -56,20 +57,23 @@ export const LANDMARKS = [
     why: 'Helped by cracks in the rock, this creek had cut its gulch nearly down to the Merced. Then glaciers deepened and widened the main valley, sliced off the end of the gulch, and left the creek hanging. Geologists call this a hanging valley.',
     look: 'The notch above the fall: that is what remains of the gulch, seen end-on. The spray has also eaten a hollow into the cliff behind the water.',
     facts: [['Drop', '620 feet'], ['Flows', 'all year, most in May']] },
-  { id: 'cathedral', name: 'Cathedral Rocks', at: [267605, 4177415], up: 0, r: 420, views: ['tunnel', 'above'],
+  { id: 'cathedral', name: 'Cathedral Rocks', at: [267605, 4177415], up: 0, r: 420, views: ['tunnel', 'above'], photo: 'cathedral-rocks',
+    ask: 'Why is the valley so narrow at Cathedral Rocks?',
     what: 'Three blunt summits standing across the valley from El Capitan.',
     why: 'Between them the valley is at its narrowest, probably because both sides are strong rock with few cracks. The gaps between the summits follow the cracks there are. The largest ice went right over the top, with a few hundred feet to spare.',
     look: 'The slope that slants down behind Bridalveil Fall. It follows one set of tilted cracks.',
     facts: [['Highest summit', 'about 6,630 feet above the sea'], ['Rock below the floor', 'almost 1,000 feet down here']] },
-  { id: 'sentineldome', name: 'Sentinel Dome', at: [272241, 4178242], up: 0, r: 420, views: ['tunnel', 'above'],
+  { id: 'sentineldome', name: 'Sentinel Dome', at: [272241, 4178242], up: 0, r: 420, views: ['tunnel', 'above'], photo: 'sentinel-dome',
+    ask: 'What rounded Sentinel Dome?',
     what: 'A smooth granite dome on the skyline, 8,122 feet above the sea.',
     why: 'Ice did not round it: even the largest glacier went around this summit, not over it. Domes round themselves. Deep granite is squeezed; when the rock above wears away it expands and splits into curved sheets, like the layers of an onion.',
-    look: 'The gentle uplands around it are what is left of the valley’s first landscape. Drag the time slider to the far left to see it.',
+    look: 'The gentle uplands around it. They are what is left of the valley’s first landscape. Drag the time slider to the far left to see it.',
     facts: [['Never covered by ice', 'in any known glaciation']] },
-  { id: 'halfdome', name: 'Half Dome', at: [276819, 4180665], up: 0, r: 700, views: ['tunnel', 'glacier', 'above'],
+  { id: 'halfdome', name: 'Half Dome', at: [276819, 4180665], up: 0, r: 700, views: ['tunnel', 'glacier', 'above'], photo: 'half-dome',
+    ask: 'Where is the other half of Half Dome?',
     what: 'A dome with one side sheared flat, almost 5,000 feet above the valley floor.',
-    why: 'The flat face follows a zone of nearly upright cracks. Ice probably pulled away the thin slabs there, and frost has kept peeling the wall back since. The rounded back split into curved sheets, as other domes do.',
-    look: 'There was probably never another half. The National Park Service says more than half of the dome is still there. The top 500 to 700 feet stood above even the largest ice.',
+    why: 'There was probably never another half: the National Park Service says more than half of the dome is still there. The flat face follows a zone of nearly upright cracks. Ice probably pulled away the thin slabs there, and frost has kept peeling the wall back since. The rounded back split into curved sheets, as other domes do.',
+    look: 'The flat face against the round back. The top 500 to 700 feet stood above even the largest ice.',
     facts: [['Rock', 'Half Dome Granodiorite'], ['Age', 'roughly 90 million years, among the youngest granite in the valley'], ['Summit', 'about 8,840 feet above the sea']] },
   { id: 'cloudsrest', name: 'Clouds Rest', at: [280747, 4182980], up: 0, r: 900, views: ['tunnel', 'glacier', 'above'],
     what: 'The long pale ridge behind Half Dome, almost 10,000 feet high.',
@@ -92,14 +96,16 @@ export const LANDMARKS = [
     look: 'Dark streaks where water runs down. They are mostly alive: lichens that grow where the rock stays damp.',
     facts: [['Largest arch', 'about 1,000 feet high and 1,800 wide'], ['Sheets', 'mostly 10 to 80 feet thick, up to 200']] },
   { id: 'brothers', name: 'Three Brothers', at: [269620, 4180852], up: 0, r: 480, views: ['above'], photo: 'three-brothers',
+    ask: 'Why do the Three Brothers match?',
     what: 'Three peaks with matching slanted roofs.',
     why: 'One set of cracks here tilts about 45 degrees to the west. Rock slid off along those cracks, so each peak has the same slope.',
-    look: 'In March 1987 a large rockfall came off Middle Brother. It was reported for decades as 600,000 cubic meters. A 2020 study compared old photographs with laser scans and measured about 20,000.',
+    look: 'How the three slopes line up. In 1987 a large rockfall came off Middle Brother. It was reported for decades as 600,000 cubic meters. A 2020 study compared old photographs with laser scans and measured about 20,000.',
     facts: [['Highest', 'Eagle Peak, never covered by ice']] },
-  { id: 'yosfalls', name: 'Yosemite Falls', at: [271267, 4182008], up: 0, r: 420, views: ['above'],
+  { id: 'yosfalls', name: 'Yosemite Falls', at: [271267, 4182008], up: 0, r: 420, views: ['above'], photo: 'yosemite-falls',
+    ask: 'Why does Yosemite Falls start so high up?',
     what: '2,425 feet from top to bottom, in three parts.',
     why: 'Another hanging valley, but much higher than Bridalveil’s. This creek was already left behind when the Merced cut its canyon, before any ice. The upper cliff follows an upright crack that runs east to west. The ledge in the middle follows a flat one.',
-    look: 'Come early. The creek is fed by snow, peaks in May, and is often dry by late summer.',
+    look: 'The three parts, one above the other. Come early: the creek is fed by snow, peaks in May, and is often dry by late summer.',
     facts: [['Upper fall', '1,430 feet'], ['Middle cascades', '675 feet'], ['Lower fall', '320 feet']] },
   { id: 'glacierpoint', name: 'Glacier Point', at: [273210, 4179032], up: 0, r: 380, views: ['above'],
     what: 'The overlook, 7,214 feet above the sea.',
@@ -112,6 +118,9 @@ export const LANDMARKS = [
     look: 'François Matthes of the U.S. Geological Survey put the end of the last glacier here in 1930. A 1962 guide moved it miles up, to just above Nevada Fall. Later mapping came back to this spot.',
     facts: [['When', 'more than 20,000 years ago, by recent dating']] },
 ];
+
+/** The landmarks shown with a photograph below the stage. Each needs `ask` and `photo`. */
+export const SIGHTS = { say: 'Six things to find in and above the valley, and how each came to look that way.', list: ['elcap', 'halfdome', 'yosfalls', 'cathedral', 'sentineldome', 'brothers'] };
 
 /** Water, drawn where it falls. Tops and feet from the elevation data; published drops agree to within about 30 feet. */
 export const FALLS = [
@@ -173,6 +182,11 @@ export const WALK = {
 };
 
 export const PHOTOS = {
+  'el-capitan-wall': { alt: 'The pale southeast face of El Capitan from below, with a large dark patch high on the right', caption: 'The dark patch on the right is the diorite.', by: 'Meros Felsenmaus', date: 'September 2009', license: 'CC BY-SA 3.0', url: 'https://creativecommons.org/licenses/by-sa/3.0', source: 'https://commons.wikimedia.org/wiki/File:El_Capitan,_%27Wall_of_Early_Morning_Light%27,_Yosemite_Valley,_California.JPG' },
+  'half-dome': { alt: 'Half Dome above pine trees, its flat face on the left and its rounded back on the right', by: 'EF5', date: 'June 2025', license: 'CC0 (public domain)', url: 'http://creativecommons.org/publicdomain/zero/1.0/deed.en', source: 'https://commons.wikimedia.org/wiki/File:Half-dome,_seen_from_the_Curry_Village_area_02.jpg' },
+  'yosemite-falls': { alt: 'Yosemite Falls from high across the valley: a long upper fall, a steep stretch of rapids and a shorter lower fall', caption: 'All three parts, from Glacier Point.', by: 'Richard Wood', date: 'June 2011', license: 'CC BY-SA 3.0', url: 'https://creativecommons.org/licenses/by-sa/3.0', source: 'https://commons.wikimedia.org/wiki/File:Glacier_Point_view_north_to_Yosemite_Falls_over_Yosemite_Valley_-_panoramio.jpg' },
+  'cathedral-rocks': { alt: 'Two blunt granite towers with a deep gap between them, above a line of pines, and a thin spire at the far left', caption: 'Two of the three. The highest is hidden behind the big one.', by: 'Supercarwaar', date: 'July 2015', license: 'CC BY-SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0', source: 'https://commons.wikimedia.org/wiki/File:Cathedral_Rocks,_Yosemite.jpg' },
+  'sentinel-dome': { alt: 'The bare, rounded top of Sentinel Dome behind a few pines', by: 'Dawn Endico', date: 'July 2005', license: 'CC BY-SA 2.0', url: 'https://creativecommons.org/licenses/by-sa/2.0', source: 'https://commons.wikimedia.org/wiki/File:Sentinel_Dome.jpg' },
   'tunnel-view': { alt: 'Yosemite Valley from Tunnel View, with El Capitan on the left, Half Dome in the distance and Bridalveil Fall on the right', by: 'EF5', date: 'June 2025', license: 'CC0 (public domain)', url: 'http://creativecommons.org/publicdomain/zero/1.0/deed.en', source: 'https://commons.wikimedia.org/wiki/File:%E2%80%9CTunnel_View%E2%80%9D_overlook_showing_famous_rock_formations_in_Yosemite_Valley_01.jpg' },
   'glacier-point': { alt: 'Half Dome and Tenaya Canyon from Glacier Point under gray cloud', by: 'Andy Witchger', date: 'November 2017', license: 'CC BY 2.0', url: 'https://creativecommons.org/licenses/by/2.0', source: 'https://commons.wikimedia.org/wiki/File:Half_Dome_-_Glacier_Point_-_Yosemite_-_National_Park_(38364307752).jpg' },
   bridalveil: { alt: 'Bridalveil Fall dropping down a cliff from a notch high in the valley wall, with forest below', caption: 'Bridalveil Fall, cut out of the picture from Tunnel View. The notch above it is the end of its valley.', by: 'EF5', date: 'June 2025', license: 'CC0 (public domain)', url: 'http://creativecommons.org/publicdomain/zero/1.0/deed.en', source: 'https://commons.wikimedia.org/wiki/File:%E2%80%9CTunnel_View%E2%80%9D_overlook_showing_famous_rock_formations_in_Yosemite_Valley_01.jpg' },

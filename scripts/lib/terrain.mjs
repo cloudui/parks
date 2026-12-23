@@ -37,7 +37,7 @@ const coverOf = (g, pixel) => {
   }
   return px;
 };
-const webp = (px, g, name, q) => { const ppm = `/tmp/geodex-${process.pid}.ppm`; writeFileSync(ppm, Buffer.concat([Buffer.from(`P6\n${g.w} ${g.h}\n255\n`), px])); execFileSync('cwebp', ['-quiet', '-q', String(q), ppm, '-o', OUT + name]); execFileSync('rm', [ppm]); };
+const webp = (px, g, name, q) => { const ppm = `/tmp/wayside-${process.pid}.ppm`; writeFileSync(ppm, Buffer.concat([Buffer.from(`P6\n${g.w} ${g.h}\n255\n`), px])); execFileSync('cwebp', ['-quiet', '-q', String(q), ppm, '-o', OUT + name]); execFileSync('rm', [ppm]); };
 /** Writes the two images of where trees grow: over the detailed grid and over the country around it. pixel(e, n, u, v) gives [data, offset] of a red, green, blue, near-infrared pixel, u and v cells away. */
 export function writeCover(name, core, far, pixel) { webp(coverOf(core, pixel), core, `${name}-cover.webp`, 62); webp(coverOf(far, pixel), far, `${name}-cover-far.webp`, 70); }
 

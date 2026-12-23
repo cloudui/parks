@@ -8,10 +8,10 @@ import { PARKS } from './src/front/content.js';
 import { sceneHtml, footHtml } from './src/parks/html.js';
 
 export const PAGES = {
-  'index.html': { path: '', title: 'Geodex: how the national parks got their shape', description: 'Every US national park, sorted by what shaped it: ice, volcanoes, rivers, moving ground, the sea, caves or wind. In photographs and on a map.', css: ['/src/front/front.css'], preload: ['./parks/yose-open.webp'] },
-  'yosemite.html': { path: 'yosemite', title: 'Yosemite Valley: how it formed and what to look at · Geodex', description: 'Yosemite Valley drawn from measured ground. Look out from Tunnel View and Glacier Point, tap El Capitan or Half Dome to learn why it looks that way, and run ten million years of rivers, ice and rockfall.', css: ['/src/parks/park.css', '/src/parks/yosemite/yosemite.css'], preload: ['/photos/tunnel-view.webp'] },
-  'crater-lake.html': { path: 'crater-lake', title: 'Crater Lake: how it formed and what to look at · Geodex', description: 'Crater Lake drawn from measured ground. Stand on the rim, put the lost mountain back, watch it fall in, and see the hole fill with rain and snow.', css: ['/src/parks/park.css', '/src/parks/crater-lake/crater-lake.css'], preload: ['/photos/west-rim.webp'] },
-  'about.html': { path: 'about', title: 'How Geodex was made, and how far to trust it', description: 'What on this site is measured, what is worked out and what is drawn by guesswork; that it was built with AI; its sources; and every correction.', css: ['/src/about.css'] },
+  'index.html': { path: '', title: 'Wayside: how the national parks got their shape', description: 'Every US national park, sorted by what shaped it: ice, volcanoes, rivers, moving ground, the sea, caves or wind. In photographs and on a map.', css: ['/src/front/front.css'], preload: ['./parks/yose-open.webp'] },
+  'yosemite.html': { path: 'yosemite', title: 'Yosemite Valley: how it formed and what to look at · Wayside', description: 'Yosemite Valley drawn from measured ground. Look out from Tunnel View and Glacier Point, tap El Capitan or Half Dome to learn why it looks that way, and run ten million years of rivers, ice and rockfall.', css: ['/src/parks/park.css', '/src/parks/yosemite/yosemite.css'], preload: ['/photos/tunnel-view.webp'] },
+  'crater-lake.html': { path: 'crater-lake', title: 'Crater Lake: how it formed and what to look at · Wayside', description: 'Crater Lake drawn from measured ground. Stand on the rim, put the lost mountain back, watch it fall in, and see the hole fill with rain and snow.', css: ['/src/parks/park.css', '/src/parks/crater-lake/crater-lake.css'], preload: ['/photos/west-rim.webp'] },
+  'about.html': { path: 'about', title: 'How Wayside was made, and how far to trust it', description: 'What on this site is measured, what is worked out and what is drawn by guesswork; that it was built with AI; its sources; and every correction.', css: ['/src/about.css'] },
 };
 
 const sources = () => TOPICS.map(([topic, list]) => `<h3>${topic}</h3><ul class="sources">${list.map(([, s]) => `<li>${s.by}${s.year ? `, ${s.year}` : ''}. <a href="${s.url}">${s.title}</a>. <span>Read: ${s.read}.</span></li>`).join('')}</ul>`).join('');
@@ -24,7 +24,7 @@ const parkPhotos = () => `<ul class="sources">${PARKS.map((p) => { const c = FRO
 
 export function sitePlugin() {
   return {
-    name: 'geodex-pages',
+    name: 'wayside-pages',
     transformIndexHtml: {
       order: 'pre',
       handler(html, { filename }) {
@@ -39,8 +39,7 @@ export function sitePlugin() {
           ...(page.preload ?? []).map((f) => `<link rel="preload" href="${f}" as="image" />`),
           ...['/src/style.css', ...page.css].map((c) => `<link rel="stylesheet" href="${c}" />`),
         ].join('\n    ');
-        const link = (path, text) => `<a href="./${path}"${page.path === path ? ' aria-current="page"' : ''}>${text}</a>`;
-        const band = `<header class="band"><a class="mark" href="./">Geodex</a><nav aria-label="Site">${page.path ? link('', 'All parks') : `${link('yosemite', 'Yosemite')} ${link('crater-lake', 'Crater Lake')}`}</nav></header>`;
+        const band = `<header class="band"><a class="mark" href="./">Wayside</a>${page.path ? '<nav aria-label="Site"><a href="./">All parks</a></nav>' : ''}</header>`;   // no park is named here: there will be too many (owner, 2026-12-22)
         return html.replace('<!-- head -->', head).replace('<!-- band -->', band).replace('<!-- scene -->', () => sceneHtml(page.path)).replace('<!-- foot -->', () => footHtml).replace('<!-- opening -->', openingHtml).replace('<!-- parks -->', parksHtml).replace('<!-- park photos -->', parkPhotos).replace('<!-- sources -->', sources).replace('<!-- corrections -->', corrections);
       },
     },

@@ -1,5 +1,5 @@
 // Fetches the front page's photographs and makes the sizes the site uses:
-//   GEODEX_CONTACT="a web page or email" node scripts/park-photos.mjs [id ...]
+//   WAYSIDE_CONTACT="a web page or email" node scripts/park-photos.mjs [id ...]
 // The list is src/front/photos.js. Originals go to data/raw/parks/ (not in git); a file already there is not fetched again, so after changing
 // a photo in the list, name its id. Ask the owner before fetching, and use only a contact they chose: Wikimedia's robot policy
 // (https://wikitech.wikimedia.org/wiki/Robot_policy) wants a way to reach whoever runs this, and refuses clients without one. The script asks
@@ -12,13 +12,13 @@ import { FORCES, OPENING } from '../src/front/content.js';
 
 const root = new URL('../', import.meta.url).pathname, raw = `${root}data/raw/parks/`, out = `${root}public/parks/`; mkdirSync(raw, { recursive: true }); mkdirSync(out, { recursive: true });
 const leads = new Set([OPENING, ...FORCES].map((f) => f.lead)), only = process.argv.slice(2), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const contact = process.env.GEODEX_CONTACT;
+const contact = process.env.WAYSIDE_CONTACT;
 const get = async (c, to) => { // the image server keeps files by the hash of their name, and makes copies only at set widths
-  if (!contact) throw new Error('not here yet, and GEODEX_CONTACT is not set');
+  if (!contact) throw new Error('not here yet, and WAYSIDE_CONTACT is not set');
   const name = c.title.replaceAll(' ', '_'), h = createHash('md5').update(name).digest('hex'), dir = `${h[0]}/${h.slice(0, 2)}/${encodeURIComponent(name)}`, base = 'https://upload.wikimedia.org/wikipedia/commons/';
   const url = c.full > 1920 ? `${base}thumb/${dir}/1920px-${encodeURIComponent(name)}${/\.tiff?$/i.test(name) ? '.jpg' : ''}` : base + dir;
   for (let tries = 0; ; tries++) {
-    const r = await fetch(url, { headers: { 'User-Agent': `GeodexBuild/0.1 (${contact})` }, signal: AbortSignal.timeout(40000) });
+    const r = await fetch(url, { headers: { 'User-Agent': `WaysideBuild/0.1 (${contact})` }, signal: AbortSignal.timeout(40000) });
     if (r.status === 429) { const why = (await r.text()).slice(0, 200); if (tries) { console.log(`Refused twice, stopping: ${why}`); process.exit(1); } await sleep((+r.headers.get('retry-after') || 60) * 1000 + 1000); continue; }
     if (!r.ok || !r.headers.get('content-type').startsWith('image/')) throw new Error(`${r.status}`); writeFileSync(to, Buffer.from(await r.arrayBuffer())); return;
   }

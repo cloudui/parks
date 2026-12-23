@@ -70,6 +70,7 @@ const ofParks = (id, name, slug) => usgs(id, `geology-and-ecology-of-national-pa
 TOPICS.push(['The national parks on the front page', [
   ['parks-list', { by: 'National Park Service', title: 'National Park System', url: 'https://www.nps.gov/aboutus/national-park-system.htm', read: 'the list of national parks, in December 2026: 64' }],
   ['parks-places', { by: 'Wikipedia', title: 'List of national parks of the United States', url: 'https://en.wikipedia.org/wiki/List_of_national_parks_of_the_United_States', read: 'states and positions' }],
+  ['nps-wayside', { by: 'National Park Service, Harpers Ferry Center', title: 'Wayside Exhibit Planning', url: 'https://www.nps.gov/subjects/hfc/wayside-exhibit-planning.htm', read: 'page, for what a wayside is' }],
   ['us-atlas', { by: 'U.S. Census Bureau, prepared by Mike Bostock', title: 'us-atlas: state outlines', url: 'https://github.com/topojson/us-atlas', read: 'data' }],
   ofParks('acad', 'Acadia', 'acadia'),
   ['park-npsa', { by: 'U.S. Geological Survey', title: 'Volcanoes in American Samoa', url: 'https://www.usgs.gov/observatories/hvo/volcanoes-american-samoa', read: 'page' }],

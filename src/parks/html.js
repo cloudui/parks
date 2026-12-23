@@ -1,6 +1,7 @@
 // The parts of a park page that are the same for every park, written into its HTML file when the site is built (site.js calls this).
 import * as yosemite from './yosemite/content.js';
 import * as craterLake from './crater-lake/content.js';
+import { figures } from './page.js';
 
 /** Each park page: the name its headline and date use, and the words on its time slider. */
 export const PARK_PAGES = {
@@ -36,10 +37,21 @@ export function sceneHtml(id) {
             <details id="momentWhy"><summary>Why?</summary><p></p></details>
           </div>
         </div>
+      </section>${sightsHtml(PARK_PAGES[id].content)}`;
+}
+
+/** What to look for: a photograph of each landmark and how it formed. In the page itself, so a search for one can land on it. */
+function sightsHtml({ SIGHTS, LANDMARKS, PHOTOS }) {
+  const { figure } = figures(PHOTOS), item = (m) => `<li id="${m.photo}">${figure(m.photo)}<h3>${m.ask}</h3><p>${m.what} ${m.why}</p><p><b>Look for</b> ${m.look[0].toLowerCase()}${m.look.slice(1)}</p><button type="button" class="find-it" data-find="${m.id}">${m.under ? 'Drain the lake to see it' : 'Find it in the view'}</button></li>`;
+  return `
+
+      <section class="sights" id="sights">
+        <div class="ask"><h2>What should you look for?</h2><p>${SIGHTS.say}</p></div>
+        <ul>${SIGHTS.list.map((id) => item(LANDMARKS.find((m) => m.id === id))).join('')}</ul>
       </section>`;
 }
 
 export const footHtml = `<footer class="foot">
       <p><a href="./#parks">See all the parks</a>, sorted by what shaped them.</p>
-      <p>A sibling of <a href="https://stars.echen.io/">Cosmodex</a>, which does the same for the universe.</p>
+      <p>Wayside is independent, and not part of the National Park Service.</p>
     </footer>`;

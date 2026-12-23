@@ -1,6 +1,6 @@
-# Geodex
+# Wayside
 
-A field guide to the Earth. Stand at a real overlook, tap what you see, and run time backward to find out how it came to look that way. Every US national park has a sentence on what made it. Two have a full guide so far: Yosemite Valley and Crater Lake.
+A guide to the US national parks, named after the panels at park overlooks that explain the view. Not part of the National Park Service. Stand at a real overlook, tap what you see, and run time backward to find out how it came to look that way. Every US national park has a sentence on what made it. Two have a full guide so far: Yosemite Valley and Crater Lake.
 
 A sibling of [Cosmodex](https://stars.echen.io/), which does the same for the universe.
 

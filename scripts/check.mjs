@@ -22,7 +22,8 @@ const root = new URL('../', import.meta.url).pathname, read = (p) => readFileSyn
 // ---- pages and photographs ----
 for (const f of Object.keys(PAGES)) { ok(existsSync(root + f), `${f} is listed in site.js but missing`); if (existsSync(root + f)) for (const m of ['head', 'band']) ok(read(f).includes(`<!-- ${m} -->`), `${f} has no <!-- ${m} --> marker`); }
 const GUIDES = { yosemite: Y, 'crater-lake': C }, CREDITS = { ...Y.PHOTOS, ...C.PHOTOS }; ok(Object.keys(CREDITS).length === Object.keys(Y.PHOTOS).length + Object.keys(C.PHOTOS).length, 'two parks have a photo of the same name');
-for (const [id, p] of Object.entries(CREDITS)) { ok(existsSync(`${root}public/photos/${id}.webp`), `photo ${id} missing`); for (const k of ['alt', 'by', 'date', 'license', 'url', 'source']) ok(p[k], `photo ${id} has no ${k}`); }
+for (const [id, p] of Object.entries(CREDITS)) { ok(existsSync(`${root}public/photos/${id}.webp`), `photo ${id} missing`); for (const k of p.drawn ? ['alt', 'source'] : ['alt', 'by', 'date', 'license', 'url', 'source']) ok(p[k], `photo ${id} has no ${k}`); }
+for (const [g, G] of Object.entries(GUIDES)) for (const id of G.SIGHTS.list) { const m = G.LANDMARKS.find((x) => x.id === id); ok(m?.ask?.endsWith('?') && m.photo && m.ask.length < 60, `${g}: ${id} is shown below the stage without a question or a photo`); }
 for (const f of readdirSync(`${root}public/photos`)) ok(CREDITS[f.replace('.webp', '')], `photos/${f} has no credit in content.js`);
 for (const G of Object.values(GUIDES)) { const used = [...G.LANDMARKS, ...G.QUESTIONS, ...(G.WALK?.stops ?? []), ...Object.values(G.VIEWS)].map((x) => x.photo).filter(Boolean); for (const id of used) ok(G.PHOTOS[id], `photo ${id} is used but not described`); for (const id of Object.keys(G.PHOTOS)) ok(used.includes(id), `photo ${id} is described but not used`); }
 

@@ -47,7 +47,7 @@ function overlook(v, back) {
 }
 const fit = (v) => { const [w, h] = v.size, cover = Math.max(W / w, H / h), contain = Math.min(W / w, H / h); return Math.min(cover, contain * 2.2); };
 /** Keeps the look inside the picture, with some room past its edges in the drawing. */
-function hold() { const v = VIEWS[S.view]; if (v.orbit) { S.zoom = clamp(S.zoom, 0.7, 4); S.az = clamp(S.az, -75, 75); S.el = clamp(S.el, -14, 38); return; } S.zoom = clamp(S.zoom, 0.8, 7); const [w, h] = v.size, f0 = h / 2 / Math.tan(v.vfov * D / 2), k = fit(v) * S.zoom, mx = Math.max(0.05, (w * 1.15 - W / k) / 2 / f0), my = Math.max(0, (h - H / k) / 2 / f0); S.x = clamp(S.x, -mx, mx); S.y = clamp(S.y, -my, my); }
+function hold() { const v = VIEWS[S.view]; if (v.orbit) { S.zoom = clamp(S.zoom, 0.7, 4); S.az = v.orbit.round ? (S.az + 540) % 360 - 180 : clamp(S.az, -75, 75); S.el = clamp(S.el, -14, 38); return; } S.zoom = clamp(S.zoom, 0.8, 7); const [w, h] = v.size, f0 = h / 2 / Math.tan(v.vfov * D / 2), k = fit(v) * S.zoom, mx = Math.max(0.05, (w * 1.15 - W / k) / 2 / f0), my = Math.max(0, (h - H / k) / 2 / f0); S.x = clamp(S.x, -mx, mx); S.y = clamp(S.y, -my, my); }
 const lerpPose = (a, b, t) => { const o = {}; for (const k of ['yaw', 'pitch', 'roll', 'f', 'cx', 'cy', 'air']) o[k] = mix(a[k], b[k], t); const far = Math.hypot(a.p[0] - b.p[0], a.p[2] - b.p[2]); o.p = a.p.map((v, i) => mix(v, b.p[i], t)); o.p[1] += Math.sin(Math.PI * t) * far * 0.12; return o; };
 
 let now = null, lift = 0;
@@ -76,7 +76,7 @@ function putLabels(t) {
     const w = M[3] * x + M[7] * y + M[11] * z + M[15], X = ((M[0] * x + M[4] * y + M[8] * z + M[12]) / w * 0.5 + 0.5) * W, Y = (0.5 - (M[1] * x + M[5] * y + M[9] * z + M[13]) / w * 0.5) * H;
     if (!ok || w < 0 || X < 12 || X > W - 12 || Y < 60 || Y > H - 30 || under(X, Y)) { b.hidden = true; continue; } show.push({ m, b, X, Y });
   }
-  show.sort((a, b) => a.Y - b.Y);
+  show.sort((a, b) => (b.m.id === S.pick) - (a.m.id === S.pick) || a.Y - b.Y);   // the chosen one gets first pick of the room
   const small = W < 700; for (const s of show) {
     s.b.hidden = false; const wide = (s.w ??= s.b.firstChild.offsetWidth || 90) / 2 + 5, tall = small ? 26 : 30; let up = small ? 26 : 38; let mid = clamp(s.X, wide + 4, W - wide - 4);
     // find a free spot: straight above first, then to either side, then higher
@@ -104,7 +104,7 @@ function frame(ms) {
   const { t } = timeAt(S.u), to = pose(S.view), P = S.fly ? lerpPose(S.fly.from, to, ease(S.fly.t)) : to; if (S.fly && S.fly.t >= 1) { S.fly = null; dirty = true; }
   aim(P, t); land.setTime(t, letOut());
   const m = LANDMARKS.find((x) => x.id === S.pick); if (m && !S.fly) { const [x, z] = place(m.at); land.mark([x, land.groundAt(x, z) - m.r * 0.35, z], m.r); } else land.mark(null);
-  const tap = $('drain'); tap.hidden = !canDrain(); if (tap.hidden && S.drainTo) drain(false);
+  const tap = $('drain'); tap.hidden = !canDrain(); if (tap.hidden && S.drainTo && !S.fly) drain(false);
   const more = land.render({ pitch: land.camera.rotation.x + Math.atan(P.cy / P.f), fov: 2 * Math.atan(H / 2 / P.f) });
   putLabels(t); putPhoto(); const h = $('here'), words = hereWords(t); if (h.textContent !== words) h.textContent = words;
   if (more || dirty || S.playing || S.fly || S.wipeTo != null || S.drain !== S.drainTo) wake();
@@ -140,6 +140,26 @@ function stand(id) {
 }
 
 // ---- hands ----
+/** Which view shows a landmark clear of the headline and of its card, and how far to turn, tilt and back off there. */
+function clearView(m) {
+  const { t } = timeAt(1), was = [now, lift, { ...S }], [x, z] = place(m.at), y = land.groundAt(x, z) + m.up, slim = W < 760, box = stage.getBoundingClientRect(), told = $('tell').getBoundingClientRect(), at = land.camera.position.clone();
+  const clear = () => { aim(pose(S.view), t); at.set(x, y, z).project(land.camera); const X = (at.x + 1) / 2 * W, Y = (1 - at.y) / 2 * H; return at.z < 1 && X > 60 && X < (slim ? W - 50 : W * 0.68) && Y > (slim ? 120 : 150) && Y < (slim ? innerHeight * 0.4 : H - 60) && !(X < told.right - box.left + 20 && Y > told.top - box.top - 20); };
+  let out = null; S.u = 1; S.fly = null;
+  for (const id of m.views) {
+    const v = VIEWS[id]; Object.assign(S, { view: id, x: W < 700 ? v.narrow ?? 0 : 0, y: v.high ?? 0, zoom: 1, az: 0, el: 0 }); hold(); if (!v.orbit) { if (clear()) { out = { view: id }; break; } continue; }
+    const first = m.from == null ? 0 : (m.from - v.orbit.az + 540) % 360 - 180;
+    for (const [zoom, el] of [[1, 0], [1, 14], [0.85, 24], [0.75, 34]]) { for (let k = 0; k <= 30 && !out; k++) { Object.assign(S, { zoom, el, az: first + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 5 }); hold(); if (clear()) out = { view: id, zoom, el, az: S.az }; } if (out) break; }
+    if (out) break;
+  }
+  Object.assign(S, was[2]); aim(was[0], t); [now, lift] = was; return out ?? { view: m.views[0] };
+}
+/** From the photographs below the stage: go to where this landmark can be seen today, and open its card. */
+function find(id) {
+  if (!land || !now) return; const m = LANDMARKS.find((x) => x.id === id), { view, ...turn } = m.under ? { view: m.views[0] } : clearView(m);
+  setPlaying(false); gliding++; setU(1); stand(view); Object.assign(S, turn); if (m.under) drain(true); choose(id);
+  scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' }); $('card').querySelector('.shut').focus({ preventScroll: true });
+}
+for (const b of document.querySelectorAll('[data-find]')) b.onclick = () => find(b.dataset.find);
 $('drain').onclick = () => drain(!S.drainTo);
 for (const [id, v] of Object.entries(VIEWS)) { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = id; b.textContent = v.name; b.onclick = () => stand(id); $('views').append(b); }
 MOMENTS.forEach((m) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = m.tick; b.style.left = `${m.u * 100}%`; b.onclick = () => { setPlaying(false); glide(m.u); }; $('ticks').append(b); });
@@ -171,5 +191,5 @@ try {
   if (query.get('p')) choose(query.get('p'));
 } catch (e) { console.error(e); stage.classList.add('nodraw'); $('viewSay').textContent = 'The drawing could not load here, so this is the photograph. Everything below still works.'; }
 keepOffline(Object.keys(PHOTOS).map(photoUrl));
-Object.assign(window, { __geodex: { S, land, setU, stand, choose, drain, wake, timeAt, get now() { return now; } } });
+Object.assign(window, { __wayside: { S, land, setU, stand, choose, drain, wake, timeAt, get now() { return now; } } });
 }

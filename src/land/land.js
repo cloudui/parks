@@ -69,14 +69,14 @@ export async function createLand(canvas, { base, history, look = 'plate', phone 
     uSky: { value: new Vector3() }, uHaze: { value: new Vector3() }, uMark: { value: new Vector4() },
   };
   const scene = new Scene(), camera = new PerspectiveCamera(50, 1, 8, 60000);
-  const TILE = 1000, tiles = [], meshes = [];
+  const TILE = history.tile ?? 1000, tiles = [], meshes = [];   // a park with finer ground asks for smaller tiles, and gets finer detail over a shorter reach
   for (let z = L.core.z; z < L.core.z + L.core.h * L.core.cell - 1; z += TILE) for (let x = L.core.x; x < L.core.x + L.core.w * L.core.cell - 1; x += TILE) {
-    let lo = 1e9, hi = -1e9; for (let b = 0; b <= 10; b++) for (let a = 0; a <= 10; a++) { const y = sample(L.core, x + a * 100, z + b * 100); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+    let lo = 1e9, hi = -1e9; for (let b = 0; b <= 10; b++) for (let a = 0; a <= 10; a++) { const y = sample(L.core, x + a * TILE / 10, z + b * TILE / 10); lo = Math.min(lo, y); hi = Math.max(hi, y); }
     tiles.push({ x, z, box: new Box3(new Vector3(x, lo - 150, z), new Vector3(x + TILE, Math.max(hi + 150, history.top), z + TILE)) });
   }
   const material = (layer) => new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: landVert(history.glsl), fragmentShader: landFrag(history.glsl, history.palette), uniforms: { ...uniforms, uLayer: { value: layer } }, side: DoubleSide });
   const ground = material(0), icy = material(2);
-  const STEPS = phone ? [50, 25, 12] : [100, 50, 25], REACH = phone ? [2600, 7000] : [4200, 9000];
+  const STEPS = phone ? [50, 25, 12] : [100, 50, 25], REACH = (phone ? [2600, 7000] : [4200, 9000]).map((r) => r * Math.max(.4, TILE / 1000));
   STEPS.forEach((n) => {
     const g = gridGeometry(n); g.setAttribute('tile', new InstancedBufferAttribute(new Float32Array(tiles.length * 4), 4)); g.instanceCount = 0;
     const m = new Mesh(g, ground); m.frustumCulled = false; scene.add(m);

@@ -2,7 +2,7 @@
 
 ## Coordinates
 
-Each park uses its own UTM zone and an origin in the middle of its land, `ORIGIN` in `src/parks/<place>/history.js`. In the scene: x = easting − origin, z = origin − northing, y = meters above the sea. Yosemite is in zone 11 (EPSG 26911), Crater Lake in zone 10 (EPSG 26910). The terrain file carries the origin too, and the checks compare them.
+Each park uses its own UTM zone and an origin in the middle of its land, `ORIGIN` in `src/parks/<place>/history.js`. In the scene: x = easting − origin, z = origin − northing, y = meters above the sea. Yosemite is in zone 11 (EPSG 26911), Crater Lake in zone 10 (EPSG 26910), Bryce Canyon in zone 12 (EPSG 26912), Shenandoah in zone 17 (EPSG 26917). The terrain file carries the origin too, and the checks compare them.
 
 ## Terrain
 
@@ -16,6 +16,12 @@ Each park uses its own UTM zone and an origin in the middle of its land, `ORIGIN
 | `crater-lake/dem-10m.tif` | 3DEP | EPSG 26910: 557000,4739000,589000,4771000, 10 m |
 | `crater-lake/naip-nw.tif`, `-ne`, `-sw`, `-se` | NAIP | the same box in four, split at 573000 and 4755000, 8 m. In one piece the server returns nothing |
 | `crater-lake/bathy/` | `https://pubs.usgs.gov/dds/dds-72/data/bathy.tgz`, saved by hand: the site refuses scripts. It is a zip with a tar inside | the lake floor by sonar, 2 m, WGS84 zone 10, lake level 1882.6 m. `scripts/lib/bathymetry.mjs` reads it |
+| `shenandoah/dem-core-10m.tif` | 3DEP | EPSG 26917: 720000,4264000,736000,4282000, 10 m |
+| `shenandoah/dem-wide-20m.tif` | 3DEP | 696000,4250000,744000,4294000, 20 m |
+| `shenandoah/naip-nw.tif`, `-ne`, `-sw`, `-se` | NAIP | the wide box in four, 3000 by 2750 each, 8 m. Flown with the leaves off: see below |
+| `bryce-canyon/dem-core-2.5m.tif` | 3DEP | EPSG 26912: 395500,4161500,401000,4168500, 2.5 m |
+| `bryce-canyon/dem-wide-20m.tif` | 3DEP | 384000,4146000,428000,4184000, 20 m |
+| `bryce-canyon/naip-nw.tif`, `-ne`, `-sw`, `-se`, `naip-core-2.5m.tif` | NAIP | the wide box in four at 8 m, and the core box at 2.5 m |
 
 - 3DEP: `https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage`
 - NAIP: `https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage`
@@ -24,11 +30,17 @@ Parameters: `bbox`, `bboxSR=26911`, `imageSR=26911`, `size`, `format=tiff`, `pix
 
 Yosemite's layers: `core` and `far` (today's ground), `broad` and `canyon` (the ground before the glaciers), `big` and `last` (top of the ice, 0 where none), `off`, `along` and `rubble` (how the ice's surface is marked). The past levels are in `STAGES`, with where each came from.
 
+Shenandoah's layers: `core` (10 m), `far` (50 m) and `peaks`, a mountain range made of noise along the grain of the real ridges, falling to lowland before the edge of the map. Heights are packed from sea level (`base: 0` in `pack`), because the valley floor is under 500 m. Its aerial images were flown in winter, when infrared cannot tell bare forest from pasture, so `writeCover` is given a rule of its own: forest is the dark ground.
+
+Bryce Canyon's layers: `core` (2.5 m, small enough that `history.tile` is 250), `far` and `slide`, how far east each place is read from when the rim is drawn where it stood before it wore back. The rim is found row by row: going east, the first place where the ground falls more than 30 m in the next 80.
+
 Crater Lake's layers: `core` and `far` (today's ground, lake floor included), `mazama` (the mountain), `young` (how much was built since the collapse, plus 500) and `bowl` (500 plus meters inside the rim). The script also writes `src/parks/crater-lake/lake-shape.js`, which the lake diagram draws and does its sums with.
 
 ## Drawing
 
 `startStage({ id, name, content, history, origin })` in `src/land/stage.js` runs the top of a park's page: viewpoints, labels, time, the photo wipe. It draws with `createLand(canvas, options)` in `src/land/land.js`. What a place looked like over time is its `history.js`: a few shader functions (listed at the top of `src/land/shaders.js`) and how to blend its moments. A lake (`history.water`) and an eruption column (`history.plume`) are optional parts. A viewpoint may have a `drain`: a button that lets the lake out today. `uDrain` lowers only the water's surface; `uLakeY` stays, because it also shapes what had grown by then. Landmarks marked `under` are named once dry. A viewpoint may have a `before`: where the view moves back to while something stood that would fill the picture. Heights are textures, so one flat grid is bent in the vertex shader and any moment in time costs the same. Tiles use three levels of detail by distance. `groundAt` and `iceAt` repeat the shader's arithmetic in JavaScript: **change both or neither**. It draws only when asked, so an idle page uses no power. Call `wake()` in `stage.js` after changing state.
+
+Optional switches a history can set in its GLSL (listed with the functions at the top of `src/land/shaders.js`): `WIDE_PAST` (the past reaches into the far country too; while it shows, the outer tenth of that country is drawn out to the horizon at the old ground's level, eased in so that no gaps open between tiles. While it shows, the country around also reaches 150 meters in under the detailed land, half a meter lower: seen from low over flat ground, a pixel could otherwise fall between the two and the outline pass would ink around the pinhole, so a plain or a sea does not stop at the edge of the data), `WARP` (today's ground is read from somewhere else, for a cliff that has moved) and `BROADLEAF` (round trees). `history.away(t)` moves the camera to a viewpoint's `before` pose, with `history.awaySay` as the caption. A moment's `old` above 0 lets the camera rise onto old ground that stands above today's.
 
 Traps already met:
 - Grid sizes must be whole numbers. A grid of 12.5 cells made ice vanish between 4 and 9 km away, and it looked like a plausible ice front.
@@ -38,7 +50,7 @@ Traps already met:
 
 ## Matching a photograph
 
-`scripts/match-photo.mjs <park> <photo> <lat> <lon> <up> <heading>` finds where a photo was taken by fitting its skyline to the land. It needs a clear edge between sky and ground: haze, sunset clouds and trees on the horizon defeat it. Accept a match with a median error under about 2 pixels in 1,280, then look at it with the wipe. Save the photo with its credit in `PHOTOS`, copied from its source page.
+`scripts/match-photo.mjs <park> <photo> <lat> <lon> <up> <heading> [hfov] [pale|-] [top]` finds where a photo was taken by fitting its skyline to the land. `pale` is for a skyline of pale rock against a darker sky; `top` (0 to 1) starts the search for the skyline that far down the picture, below clouds. It needs a clear edge between sky and ground: haze, sunset clouds and trees on the horizon defeat it. Accept a match with a median error under about 2 pixels in 1,280, then look at it with the wipe. Save the photo with its credit in `PHOTOS`, copied from its source page.
 
 ## The front page's map and photographs
 

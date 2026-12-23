@@ -114,7 +114,7 @@ function frame(ms) {
 const round = (ft, to = 100) => (Math.round(ft / to) * to).toLocaleString('en-US');
 /** The thing only this drawing can tell you: what was over your head, right here, at this moment. */
 function hereWords(t) {
-  const v = VIEWS[S.view]; if (S.drainTo) return v.drain.say; if (!v.at || S.fly) return ''; if (v.before && history.away(t) > .5) return 'From farther back, to fit the mountain in.'; const [x, z] = place(v.at), g = land.groundAt(x, z), i = land.iceAt(x, z, t), o = land.groundAt(x, z, t);
+  const v = VIEWS[S.view]; if (S.drainTo) return v.drain.say; if (!v.at || S.fly) return ''; if (v.before && history.away(t) > .5) return history.awaySay ?? 'From farther back, to fit the mountain in.'; const [x, z] = place(v.at), g = land.groundAt(x, z), i = land.iceAt(x, z, t), o = land.groundAt(x, z, t);
   const own = history.here?.(t); if (own) return own;
   if (i > g + 15) return `You would be under about ${round((i - g) * FT)} feet of ice here, so the view has risen.`;
   if (t.old > 0 && o > g + 30) return `You would be about ${round((o - g) * FT)} feet underground here, so the view has risen.`;

@@ -9,6 +9,10 @@ import * as Y from '../src/parks/yosemite/content.js';
 import * as C from '../src/parks/crater-lake/content.js';
 import { ORIGIN as Y0 } from '../src/parks/yosemite/history.js';
 import { ORIGIN as C0 } from '../src/parks/crater-lake/history.js';
+import * as S from '../src/parks/shenandoah/content.js';
+import * as B from '../src/parks/bryce-canyon/content.js';
+import { ORIGIN as S0 } from '../src/parks/shenandoah/history.js';
+import { ORIGIN as B0 } from '../src/parks/bryce-canyon/history.js';
 import { fillLake } from '../src/parks/crater-lake/lake.js';
 import profile from '../src/parks/yosemite/river-profile.js';
 import { PAGES } from '../site.js';
@@ -21,7 +25,7 @@ const root = new URL('../', import.meta.url).pathname, read = (p) => readFileSyn
 
 // ---- pages and photographs ----
 for (const f of Object.keys(PAGES)) { ok(existsSync(root + f), `${f} is listed in site.js but missing`); if (existsSync(root + f)) for (const m of ['head', 'band']) ok(read(f).includes(`<!-- ${m} -->`), `${f} has no <!-- ${m} --> marker`); }
-const GUIDES = { yosemite: Y, 'crater-lake': C }, CREDITS = { ...Y.PHOTOS, ...C.PHOTOS }; ok(Object.keys(CREDITS).length === Object.keys(Y.PHOTOS).length + Object.keys(C.PHOTOS).length, 'two parks have a photo of the same name');
+const GUIDES = { yosemite: Y, 'crater-lake': C, shenandoah: S, 'bryce-canyon': B }, CREDITS = Object.assign({}, ...Object.values(GUIDES).map((G) => G.PHOTOS)); ok(Object.keys(CREDITS).length === Object.values(GUIDES).reduce((n, G) => n + Object.keys(G.PHOTOS).length, 0), 'two parks have a photo of the same name');
 for (const [id, p] of Object.entries(CREDITS)) { ok(existsSync(`${root}public/photos/${id}.webp`), `photo ${id} missing`); for (const k of p.drawn ? ['alt', 'source'] : ['alt', 'by', 'date', 'license', 'url', 'source']) ok(p[k], `photo ${id} has no ${k}`); }
 for (const [g, G] of Object.entries(GUIDES)) for (const id of G.SIGHTS.list) { const m = G.LANDMARKS.find((x) => x.id === id); ok(m?.ask?.endsWith('?') && m.photo && m.ask.length < 60, `${g}: ${id} is shown below the stage without a question or a photo`); }
 for (const f of readdirSync(`${root}public/photos`)) ok(CREDITS[f.replace('.webp', '')], `photos/${f} has no credit in content.js`);
@@ -76,8 +80,16 @@ for (const s of Y.WALK.stops) ok(s.s > 0 && s.s < profile.at(-1)[0], `${s.name} 
   ok(d > 1900 && d < 1960, `the lake is drawn ${d.toFixed(0)} ft deep; it is about 1,943 to 1,949`); ok(Math.abs(high * FT - 12000) < 250, `the mountain is drawn ${(high * FT).toFixed(0)} ft high; about 12,000 is published`);
   const years = fillLake(1), full = years.findIndex((y) => y > lake - 3); ok(Math.abs(years[0] - deep) < 12, 'the lake does not start at the bottom of its basin'); ok(full > 300 && full < 540, `the lake fills in ${full} years; 420 is published`); ok(Math.abs(years.at(-1) - lake) < 1, 'the lake does not settle at its level today'); }
 
+// ---- Shenandoah and Bryce Canyon: every landmark is on the land, and the heights the text gives are the heights drawn ----
+for (const [id, G, O, tall] of [['shenandoah', S, S0, [['hawksbill', 4050, 40], ['stonyman', 4011, 40], ['oldrag', 3280, 40], ['bigmeadows', 3500, 60]]], ['bryce-canyon', B, B0, [['boat', 8070, 30], ['table', 10200, 40]]]]) {
+  const T = land(id, O), at = (p) => { const h = height(T.core, p); return Number.isFinite(h) ? h : height(T.far, p); }, top = (p, r) => { let m = -1; for (let dj = -r; dj <= r; dj += 10) for (let di = -r; di <= r; di += 10) m = Math.max(m, at([p[0] + di, p[1] + dj]) || -1); return m * FT; }, M = Object.fromEntries(G.LANDMARKS.map((m) => [m.id, m]));
+  for (const m of G.LANDMARKS) { ok(Number.isFinite(at(m.at)), `${id}: ${m.id} is outside the land`); for (const v of m.views) ok(G.VIEWS[v], `${id}: ${m.id} is seen from a view that does not exist`); }
+  for (const v of Object.values(G.VIEWS)) if (v.at) ok(Math.abs(v.eye - at(v.at)) < 12, `${id}: ${v.name} stands ${(v.eye - at(v.at)).toFixed(0)} m off the ground`);
+  for (const [k, ft, off] of tall) ok(Math.abs(top(M[k].at, 150) - ft) < off, `${id}: the text says ${k} is ${ft} ft, the land there is ${top(M[k].at, 150).toFixed(0)}`);
+}
+
 // ---- house style ----
-const words = [read('src/parks/yosemite/content.js'), read('src/parks/yosemite/joints.js'), ...['content', 'collapse', 'lake'].map((f) => read(`src/parks/crater-lake/${f}.js`)), read('src/front/content.js'), read('src/front/html.js'), ...Object.keys(PAGES).map(read), JSON.stringify(CORRECTIONS)].join('\n');
+const words = [read('src/parks/yosemite/content.js'), read('src/parks/yosemite/joints.js'), ...['content', 'collapse', 'lake'].map((f) => read(`src/parks/crater-lake/${f}.js`)), ...['content', 'ridge', 'history'].map((f) => read(`src/parks/shenandoah/${f}.js`)), ...['content', 'hoodoo', 'history'].map((f) => read(`src/parks/bryce-canyon/${f}.js`)), read('src/front/content.js'), read('src/front/html.js'), ...Object.keys(PAGES).map(read), JSON.stringify(CORRECTIONS)].join('\n');
 for (const [re, why] of [[/\b(colour|grey|metre|centre|fibre|sulphur|mould)\w*/i, 'British spelling'], [/—/, 'an em dash (use a comma, colon or period)'], [/\b(please note|it is important to|delve|testament to)\b/i, 'filler']]) { const m = words.match(re); ok(!m, `${why}: “${m?.[0]}”`); }
 
 console.log(bad.length ? `${bad.length} of ${n} checks failed:\n- ${bad.join('\n- ')}` : `all ${n} checks pass`); process.exit(bad.length ? 1 : 0);

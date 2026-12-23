@@ -1,12 +1,16 @@
 // The parts of a park page that are the same for every park, written into its HTML file when the site is built (site.js calls this).
 import * as yosemite from './yosemite/content.js';
 import * as craterLake from './crater-lake/content.js';
+import * as shenandoah from './shenandoah/content.js';
+import * as bryceCanyon from './bryce-canyon/content.js';
 import { figures } from './page.js';
 
 /** Each park page: the name its headline and date use, and the words on its time slider. */
 export const PARK_PAGES = {
   yosemite: { name: 'Yosemite Valley', play: 'Play ten million years', from: '10 million years ago', content: yosemite },
   'crater-lake': { name: 'Crater Lake', play: 'Play the eruption', from: 'the full-grown mountain', content: craterLake },
+  shenandoah: { name: 'Shenandoah', play: 'Play 570 million years', from: '570 million years ago', content: shenandoah },
+  'bryce-canyon': { name: 'Bryce Canyon', play: 'Play 50 million years', from: '50 million years ago', content: bryceCanyon },
 };
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 

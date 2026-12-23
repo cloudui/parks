@@ -32,7 +32,10 @@ float fbm(vec2 p) { float a = 0., w = .5; for (int i = 0; i < 4; i++) { a += w *
    float bare(vec2 p, vec4 s, float y, float r)   1 where a tree standing today (r is its own random number) was not there
    vec3 rockPale(), rockDark()                 the two washes the rock is colored with
    vec4 openGround(vec2 p, vec4 cov, float old)   the wash for gentle, treeless ground, and how steep it may get; cov is leaves, brightness, warmth
-   vec3 dress(vec3 c, vec2 p, vec4 s, float y, float steep, float sun, float trees, float old)   snow, ash, shallow water, laid over the land */
+   vec3 dress(vec3 c, vec2 p, vec4 s, float y, float steep, float sun, float trees, float old)   snow, ash, shallow water, laid over the land
+   #define WIDE_PAST                           optional: the past reaches into the country around, so baseGround and oldGround shape that too
+   #define WARP, vec2 warp(vec2 p)             optional: where today's ground is read from, to draw a cliff where it stood before it wore back
+   #define BROADLEAF                           optional, in glsl and in palette: trees are drawn round, not as conifers */
 const shared = (history) => COMMON + history;
 
 // A park can supply these washes in history.palette. Use the same air for the trees and the ground beneath them.
@@ -61,9 +64,20 @@ uniform float uLayer;                      // 0 the core, 1 the far country, 2 i
 out vec3 vPos; out float vToday; out float vOld;
 void main() {
   vec2 p = tile.xy + position.xz * tile.z; float y;
-  if (uLayer == 1.) { ivec2 i = ivec2(clamp((p - uFarBox.xy) / uCell.y - 0.5 + 0.01, vec2(0.), uFarBox.zw - 1.)); y = texelFetch(uFar, i, 0).r; vToday = y; vOld = 0.; }
+  if (uLayer == 1.) {
+    ivec2 i = ivec2(clamp((p - uFarBox.xy) / uCell.y - 0.5 + 0.01, vec2(0.), uFarBox.zw - 1.)); y = texelFetch(uFar, i, 0).r; vToday = y; vOld = 0.;
+#ifdef WIDE_PAST
+    vec4 s = soft4(p); y = baseGround(s, p, y); vToday = y; vOld = oldGround(s, p); if (uTime.x > 0.) y = smax(y, vOld, 30.) - .5 * smoothstep(.5, 1., uTime.x);   // half a meter under the detailed land: see the cut-out in the fragment shader
+    // while the past shows, the outer tenth of the country is drawn out to the horizon at the old ground's level, so a plain or a sea does not end at the edge of the data
+    vec2 mid = uFarBox.xy + uFarBox.zw * uCell.y * .5, off = (p - mid) / (uFarBox.zw * uCell.y * .5); if (uTime.x > 0.) { float reach = smoothstep(0., .5, uTime.x) * smoothstep(.9, 1., max(abs(off.x), abs(off.y))); p = mid + (p - mid) * (1. + 4. * reach * reach); y = mix(y, vOld, reach); }   // eased in over the outer tenth: a sudden step opens gaps between tiles
+#endif
+  }
   else {
-    ivec2 i = ivec2(clamp((p - uCoreBox.xy) / uCell.x - 0.5 + 0.01, vec2(0.), uCoreBox.zw - 1.)); float g = texelFetch(uCore, i, 0).r;
+    vec2 from = p;
+#ifdef WARP
+    from = warp(p);
+#endif
+    ivec2 i = ivec2(clamp((from - uCoreBox.xy) / uCell.x - 0.5 + 0.01, vec2(0.), uCoreBox.zw - 1.)); float g = texelFetch(uCore, i, 0).r;
     vec4 s = soft4(p); g = baseGround(s, p, g); vToday = g; float o = oldGround(s, p); vOld = o;
     y = uTime.x > 0. ? smax(g, o, 30.) : g;
     if (uLayer == 2.) y = iceTop(s, p);
@@ -85,11 +99,24 @@ void main() {
   vec2 p = vPos.xz; vec3 n; vec4 cov; float open = 1., lit = 1., far = distance(vPos, uEye);
   vec2 inCore = (p - uCoreBox.xy) / (uCoreBox.zw * uCell.x);
   bool core = inCore.x > .001 && inCore.y > .001 && inCore.x < .999 && inCore.y < .999;
+#ifdef WIDE_PAST
+  // seen from low over a flat past, a pixel can fall between the edge of the detailed land and this cut-out, and the outline pass inks around the pinhole;
+  // so while the past shows, the country around reaches 150 meters in under the detailed land (the vertex shader sets it half a meter lower there, so the two never fight)
+  vec2 lap = 150. / (uCoreBox.zw * uCell.x) * smoothstep(.5, 1., uTime.x), rim = min(inCore, 1. - inCore);
+  if (uLayer == 1. && rim.x > max(lap.x, .001) && rim.y > max(lap.y, .001)) discard;
+#else
   if (uLayer == 1. && core) discard;
+#endif
   vec4 s = soft4(p); float ice = iceTop(s, p), old = 0.;
+#ifdef WARP
+  if (core) inCore = (warp(p) - uCoreBox.xy) / (uCoreBox.zw * uCell.x);
+#endif
   if (uLayer == 1.) {
     n = normalize(cross(dFdy(vPos), dFdx(vPos))); if (n.y < 0.) n = -n;
     cov = texture(uCoverFar, (p - uFarBox.xy) / (uFarBox.zw * uCell.y));
+#ifdef WIDE_PAST
+    if (uTime.x > 0.) old = smoothstep(-25., 25., vOld - vToday);
+#endif
   } else {
     vec4 sh = texture(uShade, inCore); n = vec3(sh.x * 2. - 1., 0., sh.y * 2. - 1.); n.y = sqrt(max(.0001, 1. - dot(n.xz, n.xz))); open = sh.z; lit = sh.w;
     cov = texture(uCover, inCore);
@@ -97,6 +124,9 @@ void main() {
       float e = 40.; vec4 a = soft4(p - vec2(e, 0)), b = soft4(p + vec2(e, 0)), c = soft4(p - vec2(0, e)), d = soft4(p + vec2(0, e));
       vec3 m = normalize(vec3(oldGround(a, p) - oldGround(b, p), 2. * e, oldGround(c, p) - oldGround(d, p)));
       m = normalize(m + vec3(fbm(p / 170.) - .5, 0., fbm(p / 170. + 9.) - .5) * .35);
+#ifdef WIDE_PAST
+      m = normalize(cross(dFdy(vPos), dFdx(vPos))); if (m.y < 0.) m = -m;   // this park's old ground is drawn by place, not only from its surfaces, so its slope is read off the picture
+#endif
       old = smoothstep(-25., 25., vOld - vToday); n = normalize(mix(n, m, old)); open = mix(open, .85, old); lit = mix(lit, 1., max(old, min(1., uTime.x) * .7));
     }
     if (uLayer == 2.) {
@@ -167,19 +197,27 @@ void main() {
   color = vec4(c, 1.);
 }`;
 
-/** Trees: small upright cards, one per place where the aerial image shows leaves, drawn as conifers of about 35 meters. */
+/** Trees: small upright cards, one per place where the aerial image shows leaves, drawn as conifers of about 35 meters (or round crowns: BROADLEAF). */
 export const treeVert = (history) => shared(history) + /* glsl */`
 in vec3 position; in vec4 tree;            // tree: x, z, height, a random number
 uniform mat4 viewMatrix, projectionMatrix; uniform vec3 uEye;
 out vec2 vUv; out float vRnd, vFar, vLit; out vec3 vPos; uniform sampler2D uShade;
 void main() {
-  vec2 p = tree.xy; vec2 q = clamp((p - uCoreBox.xy) / uCell.x - 0.5, vec2(0.), uCoreBox.zw - 1.001); ivec2 i = ivec2(q); vec2 f = q - vec2(i);
+  vec2 p = tree.xy, from = p;
+#ifdef WARP
+  from = warp(p);
+#endif
+  vec2 q = clamp((from - uCoreBox.xy) / uCell.x - 0.5, vec2(0.), uCoreBox.zw - 1.001); ivec2 i = ivec2(q); vec2 f = q - vec2(i);
   float g = mix(mix(texelFetch(uCore, i, 0).r, texelFetch(uCore, i + ivec2(1, 0), 0).r, f.x), mix(texelFetch(uCore, i + ivec2(0, 1), 0).r, texelFetch(uCore, i + ivec2(1, 1), 0).r, f.x), f.y);
   vec4 s = soft4(p); g = baseGround(s, p, g); float y = g; if (uTime.x > 0.) y = smax(g, oldGround(s, p), 30.);
   float gone = max(step(y - 40., iceTop(s, p)), bare(p, s, y, tree.w));
   float far = distance(vec3(p.x, y, p.y), uEye), h = tree.z * (1. - gone);
   vec2 side = normalize(vec2(uEye.z - p.y, p.x - uEye.x));
-  vPos = vec3(p.x + side.x * position.x * h * .36, y - 2. + position.y * h, p.y + side.y * position.x * h * .36);
+  float wide = .36;
+#ifdef BROADLEAF
+  wide = .62; h *= .8;
+#endif
+  vPos = vec3(p.x + side.x * position.x * h * wide, y - 2. + position.y * h, p.y + side.y * position.x * h * wide);
   vUv = position.xy; vRnd = tree.w; vFar = far; vLit = texture(uShade, (p - uCoreBox.xy) / (uCoreBox.zw * uCell.x)).w;
   gl_Position = gone > .5 || far < 300. ? vec4(2., 2., 2., 1.) : projectionMatrix * viewMatrix * vec4(vPos, 1.);
 }`;
@@ -189,6 +227,10 @@ ${palette}
 layout(location = 0) out vec4 color; layout(location = 1) out vec4 info;
 void main() {
   float y = vUv.y, w = (1. - y) * (.80 + .20 * abs(sin(y * (16. + vRnd * 9.) + vRnd * 6.))) * smoothstep(0., .1, y); w = max(w, .07 * step(y, .14));
+#ifdef BROADLEAF
+  // a rounded crown on a short trunk, lumpy at the edge
+  w = y < .2 ? .07 : sqrt(max(0., 1. - pow((y - .6) / .4, 2.))) * (.86 + .14 * sin(y * (21. + vRnd * 8.) + vRnd * 6.));
+#endif
   if (abs(vUv.x) > w) discard;
   float side = smoothstep(-.35, .45, vUv.x / max(w, .05) + (vRnd - .5) * .3);
   vec3 c = pine(vRnd, y, side, vLit);

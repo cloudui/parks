@@ -21,7 +21,16 @@ For those technical pages, not started:
 - Crystal structures and minerals. 3D you can turn is fair here (`docs/design.md`).
 - A real rock to turn in the hand: granite beside diorite, with the crystals named. (agent)
 
-**Next places to weigh** (agent). Pick a contrast with Yosemite: Zion or the Grand Canyon (layers, a river cutting down), Death Valley (stretching crust). Crater Lake was built on 2026-12-22 (owner).
+**Next places to weigh** (agent). Pick a contrast with Yosemite: Zion or the Grand Canyon (layers, a river cutting down), Death Valley (stretching crust). Crater Lake was built on 2026-12-22, Shenandoah and Bryce Canyon on 2026-12-23 (owner).
+
+**Shenandoah and Bryce Canyon, built 2026-12-23 (owner), not done**
+- A geologist's eye on both, and on the cross-section diagram most of all: it shows one fault and one fold where real maps show many. (agent)
+- Bryce: nobody from the Southern Paiute tribes has read the two sentences about them. Their account of the hoodoos is named and deliberately not retold. (agent)
+- Bryce: the oldest scene is drawn as lakes and mudflats, which is the Park Service's telling. The state survey reads most of the pink rock as river plain and old soil. The words give both; the drawing could show more river and less lake. (agent)
+- Bryce: the hoodoos are only a few times wider than the 2.5 m ground data, so they show mostly as shading. The Park Service has 1 m lidar. (agent)
+- Bryce: the rim "perhaps 100,000 years ago" is today's rim moved east by the Park Service's wearing rate. It is our guess, and the page says so. (agent)
+- Shenandoah: at the moments between two times, flat-topped dashes can show on the far horizon, where the edge of the map is drawn out. (agent)
+- Shenandoah's south and north districts are outside the detailed ground; only the central district is drawn. (agent)
 
 **Crater Lake, not done**
 - The Old Man of the Lake, a 30-foot log that has floated upright since at least 1896. A good small story, left out to keep the page short. (agent)

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- head -->
+  </head>
+  <body class="park">
+    <!-- band -->
+    <main>
+      <!-- scene -->
+
+      <section class="rung" id="how-a-hoodoo">
+        <div class="ask">
+          <h2>How does a cliff turn into spires?</h2>
+          <p id="hoodooIntro"></p>
+        </div>
+        <div class="lab">
+          <canvas id="hoodoo" role="img" aria-label="A wall of layered pink and white rock seen from the side, with cracks running down through it"></canvas>
+          <div class="knobs">
+            <label>Winters of frost <output id="frostOut"></output><input id="frost" type="range" min="0" max="1000" value="0" /></label>
+            <label>The layer on top <output id="capOut"></output><input id="cap" type="range" min="0" max="100" value="100" /></label>
+            <p class="result" id="hoodooSay" aria-live="polite"></p>
+          </div>
+          <p class="credit" id="hoodooNote"></p>
+        </div>
+      </section>
+
+      <section class="wonder" id="questions"><h2>What else might you wonder, standing there?</h2><div id="qs"></div></section>
+
+      <section class="rung deep" id="deep"><div class="ask"><h2>Why, exactly?</h2><p>The deep end. Nothing above depends on it.</p></div><div id="deeps"></div></section>
+    </main>
+    <!-- foot -->
+    <script type="module" src="/src/parks/bryce-canyon/main.js"></script>
+  </body>
+</html>

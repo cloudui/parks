@@ -25,6 +25,8 @@ The owner chose this look on 2026-12-21: full photographs, with parks grouped by
 - The photographs are the design. Everything else is quiet: one page color, one green, one accent, no boxes around parks.
 - Choosing a group changes the opening headline and photograph, as well as the list. That is the page's one big gesture.
 - Until a group is chosen, the opening photograph takes turns among a few parks (owner, 2026-12-22), so the site does not read as a guide to one of them. The list is `OPENING` in `src/front/content.js`: parks with a guide come first, and the first is in the page as it arrives. The headline holds still and only the park's name and sentence change. It is slow, one photograph is fetched ahead, and it stops when off screen, when paused, or when a group is chosen. Reduced motion and data saving start it paused. A park with no guide offers its group instead.
+- On a wide screen the opening photograph stops at four fifths of the screen, so the count and the tops of the first photographs show under it and say there is a list (owner, 2026-12-22). A phone gets the whole screen.
+- A park's photograph opens its guide in one click where there is a guide. Where there is none it opens a larger copy, which goes away park by park as guides are written.
 - Photographs keep their own shapes, in rows. Do not crop them to a grid.
 - White text may sit straight on the opening photograph, over a dark fade at the foot. Check it on every new opening picture, at both sizes: pick one with a dark or calm lower third.
 - Newsreader for headlines, Instrument Sans for the rest. Controls here are rounded.

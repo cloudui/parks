@@ -6,6 +6,7 @@ From the owner's brief, unless marked (agent).
 
 **Parks page (owner, 2026-12-21).** Built as the front page: all 64 parks in photographs, grouped by what shaped them, with search, pins and a map. The owner chose this look from three mockups (https://claude.ai/artifact/Wea19vCJVkBxrSQ33Bi5NT) and wants it to be a pretty experience, unlike the usual park site. Fonts and colors may still change. The Yosemite and about pages got the same look on 2026-12-22. The front and Yosemite pages these replaced are in `scripts/scratch/` (`front-before`, `yosemite-before`). Next for it, all (agent):
 - The opening picture takes turns among eight parks (owner, 2026-12-22), using the wide photographs already made for the groups. The owner wants "the most beautiful images" there: not yet looked for. Grand Teton's (moored boats) and Wind Cave's (pale at the top, behind the site's name) are the weakest.
+- Opening a guide could grow the park's photograph from its place in the list to fill the screen, before the drawing wipes in: the guide opens on the same photograph. The owner asked about a "melting" entrance (2026-12-22); the agent's view is that a distortion would compete with the wipe, and a plain grow would not. Browsers can do it between pages in CSS (view transitions). Not built.
 - Pinning a park could save its page for use without signal.
 - "Near me", and parks along a route.
 

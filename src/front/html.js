@@ -21,11 +21,16 @@ export function openingHtml() {
         <p class="by">${creditHtml(p.id)}</p>
       </section>`;
 }
-export const creditHtml = (id) => { const c = PHOTOS[id]; return `Photo: <a href="${esc(c.source)}">${esc(c.by)}</a>, ${c.url ? `<a href="${esc(c.url)}">${esc(c.license)}</a>` : 'public domain'}`; };
+// A park's photograph. It opens the guide where there is one, and a larger copy of itself where there is not.
+export const seeHtml = (p, sizes, more = '') => {
+  const c = PHOTOS[p.id], img = `<img src="${small(p.id)}" srcset="${small(p.id)} 640w, ${large(p.id)} 1400w" sizes="${sizes}" width="${c.w}" height="${c.h}" alt="${esc(c.alt)}"${more} />`;
+  return p.guide ? `<a class="see" href="./${p.guide}" aria-label="${esc(p.name)}: open the guide">${img}</a>` : `<button type="button" class="see" data-see="${p.id}" aria-label="${esc(p.name)}: larger picture">${img}</button>`;
+};
+export const creditHtml =(id) => { const c = PHOTOS[id]; return `Photo: <a href="${esc(c.source)}">${esc(c.by)}</a>, ${c.url ? `<a href="${esc(c.url)}">${esc(c.license)}</a>` : 'public domain'}`; };
 
 export function parksHtml() {
   const force = (f) => `<button type="button" data-force="${f.id}" aria-pressed="false">${f.name}</button>`;
-  const card = (p) => { const c = PHOTOS[p.id]; return `<li class="park" id="p-${p.id}" style="--r:${(c.w / c.h).toFixed(3)}"><button type="button" class="see" data-see="${p.id}" aria-label="${esc(p.name)}: larger picture"><img src="${small(p.id)}" srcset="${small(p.id)} 640w, ${large(p.id)} 1400w" sizes="(max-width: 760px) 100vw, 34vw" width="${c.w}" height="${c.h}" alt="${esc(c.alt)}" loading="lazy" decoding="async" /></button><div class="words"><h3>${p.name}</h3><button type="button" class="pin" data-pin="${p.id}" aria-pressed="false" aria-label="Pin ${esc(p.name)}">${PIN}</button><p class="state">${p.state}</p><p class="why">${p.why}</p>${p.guide ? `<a class="ready" href="./${p.guide}">Open the guide</a>` : ''}</div></li>`; };
+  const card = (p) => { const c = PHOTOS[p.id]; return `<li class="park" id="p-${p.id}" style="--r:${(c.w / c.h).toFixed(3)}">${seeHtml(p, '(max-width: 760px) 100vw, 34vw', ' loading="lazy" decoding="async"')}<div class="words"><h3>${p.name}</h3><button type="button" class="pin" data-pin="${p.id}" aria-pressed="false" aria-label="Pin ${esc(p.name)}">${PIN}</button><p class="state">${p.state}</p><p class="why">${p.why}</p>${p.guide ? `<a class="ready" href="./${p.guide}">Open the guide</a>` : ''}</div></li>`; };
   const dot = (p) => { const [x, y] = AT[p.id]; return `<button type="button" class="dot" data-dot="${p.id}" style="left:${(x / SIZE[0] * 100).toFixed(2)}%;top:${(y / SIZE[1] * 100).toFixed(2)}%" aria-label="${esc(p.name)}, ${esc(p.state)}"><span>${p.name}</span></button>`; };
   return `<div class="bar" id="parks">
         <div class="forces" role="group" aria-label="What shaped it"><button type="button" data-force="" aria-pressed="true">All parks</button>${FORCES.map(force).join('')}<button type="button" data-force="pinned" class="yours" aria-pressed="false" hidden>Your parks</button></div>

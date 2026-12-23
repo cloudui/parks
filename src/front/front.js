@@ -1,7 +1,7 @@
 // The front page: choosing what shaped a park, searching, pinning, and the map. The HTML is already there (html.js).
 import { FORCES, OPENING, PARKS } from './content.js';
 import { PHOTOS } from './photos.js';
-import { small, large, opening, creditHtml } from './html.js';
+import { large, opening, creditHtml, seeHtml } from './html.js';
 import { keepOffline } from '../offline.js';
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -102,8 +102,8 @@ big.addEventListener('click', (e) => { if (e.target === big || e.target.closest(
 
 // ---- the map ----
 function choose(id, slide = true) {
-  at.dot = id; const p = park[id], c = PHOTOS[id]; $$('.dot').forEach((d) => d.classList.toggle('on', d.dataset.dot === id));
-  $('.chosen').innerHTML = `<button type="button" class="see" data-see="${id}" aria-label="${p.name}: larger picture"><img src="${small(id)}" srcset="${small(id)} 640w, ${large(id)} 1400w" sizes="400px" width="${c.w}" height="${c.h}" alt="${c.alt.replace(/"/g, '&quot;')}" /></button>${words(p)}`;
+  at.dot = id; const p = park[id]; $$('.dot').forEach((d) => d.classList.toggle('on', d.dataset.dot === id));
+  $('.chosen').innerHTML = seeHtml(p, '400px') + words(p);
   if (slide) middle($('.scroll'), $(`[data-dot="${id}"]`));
 }
 $('.map').addEventListener('click', (e) => { const d = e.target.closest('.dot'); if (d) choose(d.dataset.dot, false); });

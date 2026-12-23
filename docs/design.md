@@ -29,6 +29,10 @@ The owner chose this look on 2026-12-21: full photographs, with parks grouped by
 - Newsreader for headlines, Instrument Sans for the rest. Controls here are rounded.
 - One plain sentence a park, 130 characters at most, about the land and not the scenery.
 
+## The icon
+
+A wayside sign at a lake under a ridge, in ink and flat washes like the park drawings (owner, 2026-12-22). It is no real place. Tidy pictograms, a sign or a tree centered in a tile, were tried and dropped as clip art. `scripts/icon.mjs` draws it: change the drawing there, not in `public/`. At tab size the sign is a smudge, and the ridge, the sun and the band of water carry it.
+
 ## Look: a park's page
 
 Same fonts, colors and controls as the front page (owner, 2026-12-22). What is its own:

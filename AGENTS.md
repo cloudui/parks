@@ -62,7 +62,7 @@ src/parks/<place>/history.js           how its ground changed over time
 src/parks/yosemite/joints.js river.js, crater-lake/collapse.js lake.js    the diagrams
 src/record/                            sources and corrections, printed on the about page
 src/offline.js public/sw.js            keeps visited pages working without signal
-scripts/                               terrain, US map, park photos, photo matching, river, checks, browser driver; scratch/ holds experiments
+scripts/                               terrain, US map, park photos, photo matching, river, the icon, checks, browser driver; scratch/ holds experiments
 docs/                                  see the table above
 ```
 

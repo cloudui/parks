@@ -34,7 +34,7 @@ export function sitePlugin() {
           '<meta charset="utf-8" />', '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />',
           `<title>${esc(page.title)}</title>`, `<meta name="description" content="${esc(page.description)}" />`, '<meta name="theme-color" content="#17382c" />',
           `<meta property="og:title" content="${esc(page.title)}" />`, `<meta property="og:description" content="${esc(page.description)}" />`, '<meta property="og:type" content="website" />',
-          '<link rel="icon" href="/favicon.svg" type="image/svg+xml" />',
+          '<link rel="icon" href="/favicon.svg" type="image/svg+xml" />', '<link rel="apple-touch-icon" href="/apple-touch-icon.png" />',
           ...FONTS.map((f) => `<link rel="preload" href="/node_modules/@fontsource-variable/${f}" as="font" type="font/woff2" crossorigin />`),
           ...(page.preload ?? []).map((f) => `<link rel="preload" href="${f}" as="image" />`),
           ...['/src/style.css', ...page.css].map((c) => `<link rel="stylesheet" href="${c}" />`),

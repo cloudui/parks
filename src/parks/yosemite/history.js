@@ -24,10 +24,10 @@ export const HISTORY = {
     if ((id === 'bridalveil' || id === 'yosfalls') && (t.old || t.big || t.last > 0.05)) return false;
     return ok;
   },
-  // Low, warm light on the walls, cool reflected light in the cuts.
+  // Gray-white granite: a little warmth where the sun lands, blue-gray in the cuts. Keep the hue near the photograph's, which sits beside it on the wipe.
   palette: /* glsl */`
 vec3 skyWash(float up, vec3 haze, vec3 sky) {
-  vec3 low = mix(vec3(.74, .87, .94), vec3(1., .92, .77), smoothstep(-.2, .02, up));
+  vec3 low = mix(vec3(.74, .87, .94), vec3(.99, .93, .81), smoothstep(-.2, .02, up));
   low = mix(low, vec3(.41, .80, .96), smoothstep(.015, .19, up));
   return mix(low, vec3(.105, .33, .73), smoothstep(.11, .41, up));
 }
@@ -48,8 +48,8 @@ vec3 pine(float seed, float y, float side, float lit) {
 }
 vec3 wash(vec3 ground, float trees, float sun, float open, float tone, float streak) {
   float light = sun + .23 * (.5 - streak);
-  vec3 cool = ground * vec3(.38, .48, .75) + vec3(.02, .06, .13);
-  vec3 warm = ground * mix(vec3(1., .78, .62), vec3(1.06, 1., .95), smoothstep(.25, .92, light));
+  vec3 cool = ground * vec3(.37, .44, .58) + vec3(.01, .03, .06);
+  vec3 warm = ground * mix(vec3(1., .93, .86), vec3(1.02, 1., .975), smoothstep(.25, .92, light));
   float glow = .58 * smoothstep(.2, .31, light) + .42 * smoothstep(0., .65, light);
   vec3 stone = mix(cool, warm, glow);
   vec3 green = mix(vec3(.13, .42, .32), vec3(.57, .7, .34), smoothstep(.11, .45, tone));
@@ -71,8 +71,8 @@ float bare(vec2 p, vec4 s, float y, float r) {
   float lake = ponded(p) && y < 1216. ? uTime.w : 0.;
   return max(lake, step(r, max(uTime.y, uTime.z) * 1.1));   // cold, bare ground while the glaciers were here
 }
-vec3 rockPale() { return vec3(1., .94, .82); }
-vec3 rockDark() { return vec3(.87, .72, .64); }
+vec3 rockPale() { return vec3(.965, .94, .895); }
+vec3 rockDark() { return vec3(.83, .79, .75); }
 vec4 openGround(vec2 p, vec4 cov, float old) { return vec4(.75, .82, .48, .12); }
 vec3 dress(vec3 c, vec2 p, vec4 s, float y, float steep, float sun, float trees, float old) {
   float cold = max(uTime.y, uTime.z * .8);

@@ -24,6 +24,7 @@ The owner chose this look on 2026-12-21: full photographs, with parks grouped by
 
 - The photographs are the design. Everything else is quiet: one page color, one green, one accent, no boxes around parks.
 - Choosing a group changes the opening headline and photograph, as well as the list. That is the page's one big gesture.
+- The opening headline asks "What shaped this?" and the group names answer it: Ice, Volcanoes, Rivers and rain. Keep them to a word or two. "Shaped by" before them, in the same type but lighter and behind a hairline, says what they are (owner, 2026-12-23). Serif italics were tried there and sat off the line. The full phrase, "Carved by ice", is saved for after the choice.
 - Until a group is chosen, the opening photograph takes turns among a few parks (owner, 2026-12-22), so the site does not read as a guide to one of them. The list is `OPENING` in `src/front/content.js`: parks with a guide come first, and the first is in the page as it arrives. The headline holds still and only the park's name and sentence change. It is slow, one photograph is fetched ahead, and it stops when off screen, when paused, or when a group is chosen. Reduced motion and data saving start it paused. A park with no guide offers its group instead.
 - On a wide screen the opening photograph stops at four fifths of the screen, so the count and the tops of the first photographs show under it and say there is a list (owner, 2026-12-22). A phone gets the whole screen.
 - A park's photograph opens its guide in one click where there is a guide. Where there is none it opens a larger copy, which goes away park by park as guides are written.
@@ -47,7 +48,7 @@ Same fonts, colors and controls as the front page (owner, 2026-12-22). What is i
 - Photographs of the questions run off the page, left and right by turns, with the answer beside them. Do not use one photograph twice in the body of the page.
 - **What should you look for?** comes right under the stage: landmarks in rows of three, photographs all cut to 4 by 3 so the rows line up, and on a phone a strip to swipe. Its words are the landmark cards' own. Its button goes back up to the view, at that landmark.
 - A diagram has no frame. The river's bed is the edge of the ground the text below is set on.
-- Each place should look like itself. Red rock country should not inherit Yosemite's colors: give its page its own.
+- Each place should look like itself. Red rock country should not inherit Yosemite's colors: give its page its own, as `palette` in its `history.js`. Light and shade should differ enough that the shape of the land reads at a glance, but keep each rock near its color in the photograph, which sits beside the drawing on the wipe. Yosemite's granite is gray-white with blue-gray shade: a peach and violet version was tried (2026-12-23) and read as sandstone at sunset.
 
 ## Words
 

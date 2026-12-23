@@ -15,7 +15,7 @@ export const FORCES = [
 ];
 // The opening picture. `lead` is in the page as it arrives; then it and the parks in `next` take turns under the same headline, those with
 // a guide first. Each needs a wide copy (scripts/park-photos.mjs) with a calm, dark lower third for the words: docs/design.md.
-export const OPENING = { says: 'How did it get like this?', lead: 'yose', next: ['crla', 'grca', 'glba', 'grsa', 'bisc', 'grte', 'wica'] };
+export const OPENING = { says: 'What shaped this?', lead: 'yose', next: ['crla', 'grca', 'glba', 'grsa', 'bisc', 'grte', 'wica'] };
 
 // id (the park service's own code), name, state, longitude, latitude, what shaped it (the main cause first), and why it looks that way
 const P = (id, name, state, lon, lat, by, why, guide) => ({ id, name, state, lon, lat, by: by ? by.split(' ') : [], why, guide });

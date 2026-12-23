@@ -24,6 +24,8 @@
 /* the bar: what shaped it, search, photos or map. It stays on screen */
 .bar { position: sticky; top: 0; z-index: 4; height: var(--bar); display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 0 var(--edge); background: var(--page); border-bottom: 1px solid var(--rule); }
 .forces { display: flex; gap: 1.6rem; height: 100%; overflow-x: auto; scrollbar-width: none; } .forces button { flex: none; height: 100%; padding: 0; border: 0; background: none; font-weight: 550; color: var(--soft); border-bottom: 3px solid transparent; border-top: 3px solid transparent; }
+/* says what the names after it are; the group's own label says it to a screen reader */
+.forces .shaped { flex: none; align-self: center; margin-right: -0.5rem; padding-left: 1.25rem; border-left: 1px solid var(--rule); line-height: 1.75rem; color: var(--soft); white-space: nowrap; }
 .forces button:hover { color: var(--green); } .forces [aria-pressed='true'] { color: var(--green); border-bottom-color: var(--press); font-weight: 650; }
 .tools { display: flex; align-items: center; gap: 1rem; flex: none; }
 .find { display: flex; align-items: center; gap: 0.5rem; height: 2.75rem; padding: 0 1rem; border-radius: 1.375rem; background: var(--tint); } .find svg { width: 1.15rem; flex: none; } .find input { width: 9.5rem; border: 0; background: none; font: inherit; color: inherit; outline: 0; } .find input::placeholder { color: var(--soft); opacity: 1; } .find:focus-within { outline: 3px solid var(--press); }
@@ -48,8 +50,10 @@
 .big { width: min(74rem, 100vw - 3rem); max-width: none; max-height: calc(100svh - 3rem); padding: 0; border: 0; background: var(--page); color: var(--green); overflow: auto; } .big::backdrop { background: #0a1712d9; } .big[open] { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; }
 .big > img { width: 100%; height: 100%; max-height: calc(100svh - 3rem); object-fit: cover; } .side { display: flex; flex-direction: column; padding: 4rem 1.75rem 1.5rem; } .also { margin-top: 1.5rem; font-size: 0.9375rem; } .also button { padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 0.18em; } .also button:hover { color: var(--press); } .side .credit { margin-top: auto; padding-top: 2rem; color: var(--soft); } .close { position: absolute; top: 0.6rem; right: 0.6rem; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: var(--page); display: grid; place-items: center; }
 
-@media (max-width: 1180px) { .forces { gap: 1.25rem; } .find input { width: 7.5rem; } }
-@media (max-width: 1080px) { .front { --bar: 7rem; } .bar { flex-direction: column; align-items: stretch; justify-content: center; gap: 0.3rem; } .forces { height: 3rem; margin: 0 calc(var(--edge) * -1); padding: 0 var(--edge); } .tools { justify-content: space-between; } .find { flex: 1; } .find input { width: 100%; } .mapview { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } .chosen { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); column-gap: 1.5rem; } .chosen .see { grid-row: 1 / 6; margin: 0; } }
+/* the names and the tools share one row only while the names fit beside them: measure .forces before changing either width */
+@media (max-width: 1320px) { .forces { gap: 1.25rem; } .find input { width: 7.5rem; } }
+@media (max-width: 1240px) { .front { --bar: 7rem; } .bar { flex-direction: column; align-items: stretch; justify-content: center; gap: 0.3rem; } .forces { height: 3rem; margin: 0 calc(var(--edge) * -1); padding: 0 var(--edge); } .tools { justify-content: space-between; } .find { flex: 1; } .find input { width: 100%; } }
+@media (max-width: 1080px) { .mapview { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } .chosen { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); column-gap: 1.5rem; } .chosen .see { grid-row: 1 / 6; margin: 0; } }
 @media (max-width: 760px) {
   .open { height: calc(100svh - var(--bar)); }
   .say { grid-template-columns: minmax(0, 1fr); gap: 1rem; bottom: 2.5rem; } .say h1 { font-size: clamp(3rem, 15.5vw, 5rem); } .say .about { font-size: 1.0625rem; } .say .go { justify-self: start; }

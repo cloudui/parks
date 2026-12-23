@@ -6,7 +6,7 @@ import {
   DataUtils, HalfFloatType, RedFormat, RGBAFormat, FloatType, UnsignedByteType, UnsignedIntType, NearestFilter, LinearFilter, LinearMipmapLinearFilter, DoubleSide, NoColorSpace, LinearSRGBColorSpace,
 } from 'three';
 import { loadLand, sample } from './data.js';
-import { landVert, landFrag, treeVert, TREE_FRAG, waterVert, waterFrag, plumeVert, plumeFrag, FALL_VERT, FALL_FRAG, QUAD_VERT, FINISH_FRAG } from './shaders.js';
+import { landVert, landFrag, treeVert, treeFrag, waterVert, waterFrag, plumeVert, plumeFrag, FALL_VERT, FALL_FRAG, QUAD_VERT, finishFrag } from './shaders.js';
 
 export const LOOKS = { plate: 0, painted: 1, aerial: 2 };
 const SKIES = { 0: [[.60, .75, .80], [.90, .925, .91]], 1: [[.24, .44, .70], [.74, .82, .88]], 2: [[.24, .44, .70], [.74, .82, .88]] };
@@ -74,7 +74,7 @@ export async function createLand(canvas, { base, history, look = 'plate', phone 
     let lo = 1e9, hi = -1e9; for (let b = 0; b <= 10; b++) for (let a = 0; a <= 10; a++) { const y = sample(L.core, x + a * 100, z + b * 100); lo = Math.min(lo, y); hi = Math.max(hi, y); }
     tiles.push({ x, z, box: new Box3(new Vector3(x, lo - 150, z), new Vector3(x + TILE, Math.max(hi + 150, history.top), z + TILE)) });
   }
-  const material = (layer) => new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: landVert(history.glsl), fragmentShader: landFrag(history.glsl), uniforms: { ...uniforms, uLayer: { value: layer } }, side: DoubleSide });
+  const material = (layer) => new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: landVert(history.glsl), fragmentShader: landFrag(history.glsl, history.palette), uniforms: { ...uniforms, uLayer: { value: layer } }, side: DoubleSide });
   const ground = material(0), icy = material(2);
   const STEPS = phone ? [50, 25, 12] : [100, 50, 25], REACH = phone ? [2600, 7000] : [4200, 9000];
   STEPS.forEach((n) => {
@@ -100,7 +100,7 @@ export async function createLand(canvas, { base, history, look = 'plate', phone 
   const treeMax = phone ? 45000 : 130000, treeGeo = new InstancedBufferGeometry();
   treeGeo.setAttribute('position', new BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), 3)); treeGeo.setIndex([0, 1, 2, 0, 2, 3]);
   treeGeo.setAttribute('tree', new InstancedBufferAttribute(new Float32Array(treeMax * 4), 4)); treeGeo.instanceCount = 0;
-  const trees = new Mesh(treeGeo, new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: treeVert(history.glsl), fragmentShader: TREE_FRAG, uniforms, side: DoubleSide })); trees.frustumCulled = false; scene.add(trees);
+  const trees = new Mesh(treeGeo, new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: treeVert(history.glsl), fragmentShader: treeFrag(history.palette), uniforms, side: DoubleSide })); trees.frustumCulled = false; scene.add(trees);
   const leaf = readCover(cover.image), groves = new Map();
   let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   function grove(t) {   // one tile's trees, made the first time it is near
@@ -116,7 +116,7 @@ export async function createLand(canvas, { base, history, look = 'plate', phone 
     const f = new Float32Array(a); groves.set(t, f); return f;
   }
   const target = new WebGLRenderTarget(4, 4, { count: 2, samples: phone ? 2 : 4 }); target.depthTexture = new DepthTexture(4, 4, UnsignedIntType);
-  const finish = new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: QUAD_VERT, fragmentShader: FINISH_FRAG, depthTest: false, uniforms: { tColor: { value: target.textures[0] }, tInfo: { value: target.textures[1] }, tDepth: { value: target.depthTexture }, uPx: { value: new Vector2() }, uNear: { value: camera.near }, uFarZ: { value: camera.far }, uLook: uniforms.uLook, uInk: { value: 1 }, uFov: { value: 1 }, uPitch: { value: 0 }, uSky: uniforms.uSky, uHaze: uniforms.uHaze } });
+  const finish = new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: QUAD_VERT, fragmentShader: finishFrag(history.palette), depthTest: false, uniforms: { tColor: { value: target.textures[0] }, tInfo: { value: target.textures[1] }, tDepth: { value: target.depthTexture }, uPx: { value: new Vector2() }, uNear: { value: camera.near }, uFarZ: { value: camera.far }, uLook: uniforms.uLook, uInk: { value: 1 }, uFov: { value: 1 }, uPitch: { value: 0 }, uSky: uniforms.uSky, uHaze: uniforms.uHaze } });
   const quad = new Mesh(new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)), finish); quad.frustumCulled = false; const flat = new Scene().add(quad), flatCam = new OrthographicCamera();
   let more = false;
   const frustum = new Frustum(), M = new Matrix4(), dir = new Vector3();

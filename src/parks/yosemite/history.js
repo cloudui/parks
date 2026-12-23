@@ -7,7 +7,7 @@ export const ORIGIN = { e: 270000, n: 4179000 };
 
 /** A moment is { old: 0..2, big: 0..1, last: 0..1, lake: 0..1 }: old ground (0 none, 1 canyon, 2 broad), the largest ice, the last ice, the lake. */
 export const HISTORY = {
-  layers: ['broad', 'canyon', 'big', 'last'], top: 2700,
+  layers: ['broad', 'canyon', 'big', 'last'], top: 2700, sun: [-.46, .46, .8],
   time: (t) => [t.old ?? 0, t.big ?? 0, t.last ?? 0, t.lake ?? 0], lakeY: () => 1214.6, icy: (v) => v.y > 0 || v.z > 0,
   groundAt(L, x, z, t) { const g = sample(L.core, x, z), o = t.old ?? 0; if (!o) return g; const c = sample(L.canyon, x, z), b = sample(L.broad, x, z); return Math.max(g, o <= 1 ? c - (1 - o) * 1100 : c + (b - c) * (o - 1)); },
   iceAt(L, x, z, t) { const a = sample(L.big, x, z), b = sample(L.last, x, z); return Math.max(t.big > 0 && a > 520 ? a - (1 - t.big) * 1500 : 0, t.last > 0 && b > 520 ? b - (1 - t.last) * 700 : 0); },
@@ -24,6 +24,39 @@ export const HISTORY = {
     if ((id === 'bridalveil' || id === 'yosfalls') && (t.old || t.big || t.last > 0.05)) return false;
     return ok;
   },
+  // Low, warm light on the walls, cool reflected light in the cuts.
+  palette: /* glsl */`
+vec3 skyWash(float up, vec3 haze, vec3 sky) {
+  vec3 low = mix(vec3(.74, .87, .94), vec3(1., .92, .77), smoothstep(-.2, .02, up));
+  low = mix(low, vec3(.41, .80, .96), smoothstep(.015, .19, up));
+  return mix(low, vec3(.105, .33, .73), smoothstep(.11, .41, up));
+}
+vec3 air(vec3 c, float d, vec3 haze) {
+  vec3 blue = mix(vec3(.30, .54, .82), vec3(.80, .88, .96), smoothstep(.21, .85, d));
+  return mix(c, blue, 1. - exp(-2.2 * pow(d, 1.27)));
+}
+vec3 iceWash(float shade, float crevasse, float rubble, float interior) {
+  // Let the ice blue fade to the surrounding snow color at the edge of the detailed grid.
+  vec3 blue = mix(vec3(.76, .86, .96), vec3(.51, .81, .94), interior);
+  vec3 c = mix(vec3(1., 1., .98), blue, shade);
+  return mix(mix(c, vec3(.13, .46, .69), crevasse * .8), vec3(.39, .40, .42), rubble * .68);
+}
+vec3 pine(float seed, float y, float side, float lit) {
+  vec3 dark = mix(vec3(.045, .18, .21), vec3(.055, .31, .26), seed);
+  vec3 light = mix(vec3(.16, .44, .32), vec3(.59, .70, .32), seed);
+  return mix(dark, light, (.20 + .80 * lit) * (.40 + .60 * y) * (.17 + .83 * side));
+}
+vec3 wash(vec3 ground, float trees, float sun, float open, float tone, float streak) {
+  float light = sun + .23 * (.5 - streak);
+  vec3 cool = ground * vec3(.38, .48, .75) + vec3(.02, .06, .13);
+  vec3 warm = ground * mix(vec3(1., .78, .62), vec3(1.06, 1., .95), smoothstep(.25, .92, light));
+  float glow = .58 * smoothstep(.2, .31, light) + .42 * smoothstep(0., .65, light);
+  vec3 stone = mix(cool, warm, glow);
+  vec3 green = mix(vec3(.13, .42, .32), vec3(.57, .7, .34), smoothstep(.11, .45, tone));
+  vec3 wood = mix(vec3(.06, .22, .25), green, smoothstep(.02, .79, sun));
+  return mix(stone, wood, trees * .92) * (.56 + .44 * open);
+}
+`,
   glsl: /* glsl */`
 float baseGround(vec4 s, vec2 p, float g) { return g; }
 float oldGround(vec4 s, vec2 p) { float o = uTime.x <= 1. ? s.y - (1. - uTime.x) * 1100. : mix(s.y, s.x, uTime.x - 1.); return o - (1. - inside(p)) * 900.; }
@@ -38,13 +71,17 @@ float bare(vec2 p, vec4 s, float y, float r) {
   float lake = ponded(p) && y < 1216. ? uTime.w : 0.;
   return max(lake, step(r, max(uTime.y, uTime.z) * 1.1));   // cold, bare ground while the glaciers were here
 }
-vec3 rockPale() { return vec3(.955, .925, .885); }
-vec3 rockDark() { return vec3(.905, .845, .80); }
-vec4 openGround(vec2 p, vec4 cov, float old) { return vec4(.80, .835, .66, .12); }
+vec3 rockPale() { return vec3(1., .94, .82); }
+vec3 rockDark() { return vec3(.87, .72, .64); }
+vec4 openGround(vec2 p, vec4 cov, float old) { return vec4(.75, .82, .48, .12); }
 vec3 dress(vec3 c, vec2 p, vec4 s, float y, float steep, float sun, float trees, float old) {
   float cold = max(uTime.y, uTime.z * .8);
-  if (cold > 0.) { float snow = cold * (1. - smoothstep(.10, .34, steep)) * smoothstep(.30, .5, fbm(p / 260.) + (y - 2150.) / 1500.); c = mix(c, mix(vec3(.74, .73, .69), vec3(.95, .965, .96), snow) * (.72 + .3 * sun), max(snow, cold * trees)); }
-  if (uTime.w > 0. && y < uLakeY && ponded(p)) c = mix(c, vec3(.42, .64, .70) + .06 * noise(p / vec2(70., 16.)), (.55 + .45 * smoothstep(0., 9., uLakeY - y)) * uTime.w);
+  if (cold > 0.) {
+    float snow = cold * (1. - smoothstep(.10, .34, steep)) * smoothstep(.30, .5, fbm(p / 260.) + (y - 2150.) / 1500.);
+    vec3 pale = mix(vec3(.60, .75, .92), vec3(1., .99, .96), smoothstep(.0, .65, sun));
+    c = mix(c, mix(vec3(.78, .74, .7) * pale, pale, snow), max(snow, cold * trees));
+  }
+  if (uTime.w > 0. && y < uLakeY && ponded(p)) c = mix(c, vec3(.04, .55, .72) + .09 * noise(p / vec2(70., 16.)), (.55 + .45 * smoothstep(0., 9., uLakeY - y)) * uTime.w);
   return c;
 }`,
 };

@@ -35,6 +35,25 @@ float fbm(vec2 p) { float a = 0., w = .5; for (int i = 0; i < 4; i++) { a += w *
    vec3 dress(vec3 c, vec2 p, vec4 s, float y, float steep, float sun, float trees, float old)   snow, ash, shallow water, laid over the land */
 const shared = (history) => COMMON + history;
 
+// A park can supply these washes in history.palette. Use the same air for the trees and the ground beneath them.
+const PALETTE = /* glsl */`
+vec3 skyWash(float up, vec3 haze, vec3 sky) { return mix(haze, sky, smoothstep(-.02, .42, up)); }
+vec3 air(vec3 c, float d, vec3 haze) { return mix(c, haze, 1. - exp(-pow(d, 1.25))); }
+vec3 iceWash(float shade, float crevasse, float rubble, float interior) {
+  vec3 c = mix(vec3(.925, .955, .955), vec3(.70, .83, .875), shade);
+  return mix(mix(c, vec3(.36, .56, .66), crevasse * .8), vec3(.50, .49, .47), rubble * .62);
+}
+vec3 pine(float seed, float y, float side, float lit) {
+  vec3 a = mix(vec3(.47, .60, .50), vec3(.57, .66, .50), seed), b = vec3(.20, .32, .31);
+  return mix(b, mix(a, b, side * .85), .45 + .55 * lit);
+}
+vec3 wash(vec3 ground, float trees, float sun, float open, float tone, float streak) {
+  vec3 c = mix(ground, vec3(.52, .635, .545), trees * .92);
+  float shade = 1. - clamp(sun * 1.05 + .12, 0., 1.);
+  return mix(c, c * vec3(.56, .64, .74), smoothstep(.25, .95, shade) * .85) * (.80 + .2 * open);
+}
+`;
+
 export const landVert = (history) => shared(history) + /* glsl */`
 in vec3 position; in vec4 tile;            // tile: west, north, size in meters, skirt depth
 uniform mat4 viewMatrix, projectionMatrix;
@@ -54,7 +73,7 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * vec4(vPos, 1.);
 }`;
 
-export const landFrag = (history) => shared(history) + /* glsl */`
+export const landFrag = (history, palette = PALETTE) => shared(history) + palette + /* glsl */`
 in vec3 vPos; in float vToday; in float vOld;
 uniform float uLayer, uLook, uClock, uGlow, uAir;
 uniform sampler2D uShade, uCover, uCoverFar;     // uShade: normal x, normal z, openness to the sky, sunlit
@@ -99,8 +118,8 @@ void main() {
     vec2 w = flowAt(p).xy; float bow = w.y * 4. + w.x * w.x / 2600., wob = fbm(p / 260.) * 90., thin = 1. + far / 2600.;
     float gate = smoothstep(.50, .66, fbm(p / 700. + 3.)), cr = abs(fract((bow + wob) / 95.) - .5) * 2.; cr = smoothstep(.10 * thin, .02, cr) * gate * smoothstep(9000., 2500., far) * smoothstep(.35, .5, noise(p / 120.));
     float rub = smoothstep(46., 14., flowAt(p + (vec2(fbm(p / 420.), fbm(p / 420. + 7.)) - .5) * 150.).z + (fbm(p / 60.) - .5) * 30.); rub *= .45 + .55 * smoothstep(.35, .6, fbm(p / 40.));
-    c = mix(vec3(.925, .955, .955), vec3(.70, .83, .875), clamp((1. - sun) * .8 + .35 * smoothstep(.45, .7, fbm(p / vec2(420., 200.))), 0., 1.));
-    c = mix(c, vec3(.36, .56, .66), cr * .8); c = mix(c, vec3(.50, .49, .47), rub * .62);
+    float shade = clamp((1. - sun) * .8 + .35 * smoothstep(.45, .7, fbm(p / vec2(420., 200.))), 0., 1.);
+    c = iceWash(shade, cr, rub, inside(p));
   } else if (uLook == 1.) {
     vec3 rock = mix(vec3(.66, .635, .60), vec3(.80, .775, .735), smoothstep(.3, .7, band)) * (.78 + .34 * smoothstep(.2, .7, streak)); rock = mix(rock, vec3(.34, .33, .33), cliff * smoothstep(.60, .74, streak) * .55);
     rock *= mix(1., .75 + tone * .55, (1. - cliff) * .8);
@@ -112,32 +131,33 @@ void main() {
   } else {
     // the survey plate: flat washes with ink laid over them, the ink heavier in shade
     vec3 rock = mix(rockPale(), rockDark(), smoothstep(.35, .7, band));
-    vec3 wood = vec3(.52, .635, .545); vec4 flat_ = openGround(p, cov, old);
-    c = mix(mix(rock, flat_.rgb, (1. - cliff) * (1. - smoothstep(.03, flat_.a, steep)) * (old > .5 ? 1. : smoothstep(.85, .45, tone))), wood, trees * .92);
+    vec4 flat_ = openGround(p, cov, old);
+    vec3 ground = mix(rock, flat_.rgb, (1. - cliff) * (1. - smoothstep(.03, flat_.a, steep)) * (old > .5 ? 1. : smoothstep(.85, .45, tone)));
+    c = wash(ground, trees, sun, open, tone, mix(.5, streak, cliff));
     float shade = 1. - clamp(sun * 1.05 + .12, 0., 1.);
-    c = mix(c, c * vec3(.56, .64, .74), smoothstep(.25, .95, shade) * .85); c *= .80 + .2 * open;
     float hatch = smoothstep(.50 + .16 * (1. - shade), .66 + .16 * (1. - shade), crack) * cliff + smoothstep(.56, .7, streak) * cliff * .5;
     float tuft = trees * smoothstep(.46, .66, fbm(p / 7.)) * near;
     c = mix(c, vec3(.13, .19, .22), clamp(hatch * (.28 + .5 * shade) + tuft * .4, 0., .85));
   }
   if (uLayer != 2.) c = dress(c, p, s, vPos.y, steep, sun, trees, old);
   c = mix(c, mix(c, uLook == 0. ? vec3(1., .62, .30) : vec3(1., .72, .42), .42), mark * uGlow);
-  float haze = 1. - exp(-pow(far / uAir, 1.25)); c = mix(c, uHaze, haze);
+  c = air(c, far / uAir, uHaze);
   color = vec4(c, 1.); info = vec4(n * .5 + .5, uLayer == 2. ? .5 : 1.);
 }`;
 
 export const QUAD_VERT = /* glsl */`in vec3 position; out vec2 uv; void main() { uv = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }`;
 
 /** The last pass: sky behind, ink along the outlines, and the paper's grain. */
-export const FINISH_FRAG = /* glsl */`
+export const finishFrag = (palette = PALETTE) => /* glsl */`
 precision highp float; in vec2 uv; out vec4 color;
+${palette}
 uniform sampler2D tColor, tInfo, tDepth; uniform vec2 uPx; uniform float uNear, uFarZ, uLook, uInk, uFov, uPitch; uniform vec3 uSky, uHaze;
 float depth(vec2 q) { float d = texture(tDepth, q).r; return d >= 1. ? 1e6 : uNear * uFarZ / (uFarZ - d * (uFarZ - uNear)); }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main() {
   float d = depth(uv); vec3 c = texture(tColor, uv).rgb;
-  float up = uPitch + (uv.y - .5) * uFov; vec3 sky = mix(uHaze, uSky, smoothstep(-.02, .42, up));
-  if (d > 9e5) c = sky;
+  float up = uPitch + (uv.y - .5) * uFov;
+  if (d > 9e5) c = skyWash(up, uHaze, uSky);
   float l = depth(uv - vec2(uPx.x, 0)), r = depth(uv + vec2(uPx.x, 0)), t = depth(uv + vec2(0, uPx.y)), b = depth(uv - vec2(0, uPx.y));
   // an outline where the ground jumps to something much farther away
   float jump = max(max(l, r), max(t, b)) / d - 1.; float line = smoothstep(.05, .22, jump) * smoothstep(9e5, 1e5, d);
@@ -163,16 +183,17 @@ void main() {
   vUv = position.xy; vRnd = tree.w; vFar = far; vLit = texture(uShade, (p - uCoreBox.xy) / (uCoreBox.zw * uCell.x)).w;
   gl_Position = gone > .5 || far < 300. ? vec4(2., 2., 2., 1.) : projectionMatrix * viewMatrix * vec4(vPos, 1.);
 }`;
-export const TREE_FRAG = /* glsl */`
+export const treeFrag = (palette = PALETTE) => /* glsl */`
 precision highp float; uniform float uAir; in vec2 vUv; in float vRnd, vFar, vLit; in vec3 vPos; uniform float uLook; uniform vec3 uHaze;
+${palette}
 layout(location = 0) out vec4 color; layout(location = 1) out vec4 info;
 void main() {
   float y = vUv.y, w = (1. - y) * (.80 + .20 * abs(sin(y * (16. + vRnd * 9.) + vRnd * 6.))) * smoothstep(0., .1, y); w = max(w, .07 * step(y, .14));
   if (abs(vUv.x) > w) discard;
   float side = smoothstep(-.35, .45, vUv.x / max(w, .05) + (vRnd - .5) * .3);
-  vec3 a = uLook == 1. ? vec3(.17, .24, .13) : mix(vec3(.47, .60, .50), vec3(.57, .66, .50), vRnd), b = uLook == 1. ? vec3(.05, .09, .06) : vec3(.20, .32, .31);
-  vec3 c = mix(a, b, side * .85); c = mix(b, c, .45 + .55 * vLit);
-  float haze = 1. - exp(-pow(vFar / uAir, 1.25)); color = vec4(mix(c, uHaze, haze), 1.); info = vec4(.5, 1., .5, 1.);
+  vec3 c = pine(vRnd, y, side, vLit);
+  if (uLook == 1.) c = mix(vec3(.05, .09, .06), vec3(.17, .24, .13), (1. - side * .85) * (.45 + .55 * vLit));
+  color = vec4(air(c, vFar / uAir, uHaze), 1.); info = vec4(.5, 1., .5, 1.);
 }`;
 
 /** The lake: one flat sheet at its own height, clear in the shallows and deep blue past them. */

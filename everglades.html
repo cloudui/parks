@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- head -->
+  </head>
+  <body class="park">
+    <!-- band -->
+    <main>
+      <!-- scene -->
+
+      <section class="rung" id="how-the-water">
+        <div class="ask">
+          <h2>What do a few inches of height change?</h2>
+          <p id="waterIntro"></p>
+        </div>
+        <div class="lab">
+          <canvas id="water" role="img" aria-label="A slice across the marsh from a slough on the left to a forest on slightly higher rock on the right, with the water drawn at its level for the chosen month"></canvas>
+          <div class="knobs">
+            <label>Time of year <output id="waterOut"></output><input id="waterTime" type="range" min="0" max="1199" value="950" /></label>
+            <p class="result" id="waterSay" aria-live="polite"></p>
+          </div>
+          <p class="credit" id="waterNote"></p>
+        </div>
+      </section>
+
+      <section class="wonder" id="questions"><h2>What else might you wonder, standing there?</h2><div id="qs"></div></section>
+
+      <section class="rung deep" id="deep"><div class="ask"><h2>Why, exactly?</h2><p>The deep end. Nothing above depends on it.</p></div><div id="deeps"></div></section>
+    </main>
+    <!-- foot -->
+    <script type="module" src="/src/parks/everglades/main.js"></script>
+  </body>
+</html>

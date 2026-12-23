@@ -9,7 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "node scripts/check.mjs",
-    "terrain": "node scripts/terrain/yosemite.mjs && node scripts/terrain/crater-lake.mjs && node scripts/terrain/shenandoah.mjs && node scripts/terrain/bryce-canyon.mjs"
+    "terrain": "node scripts/terrain/yosemite.mjs && node scripts/terrain/crater-lake.mjs && node scripts/terrain/shenandoah.mjs && node scripts/terrain/bryce-canyon.mjs && node scripts/terrain/death-valley.mjs && node scripts/terrain/carlsbad-caverns.mjs && node scripts/terrain/biscayne.mjs && node scripts/terrain/everglades.mjs"
   },
   "license": "ISC",
   "dependencies": {

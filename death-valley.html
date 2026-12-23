@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- head -->
+  </head>
+  <body class="park">
+    <!-- band -->
+    <main>
+      <!-- scene -->
+
+      <section class="rung" id="how-a-basin">
+        <div class="ask">
+          <h2>What happens when a floor sinks faster than it fills?</h2>
+          <p id="basinIntro"></p>
+        </div>
+        <div class="lab">
+          <canvas id="basin" role="img" aria-label="A slice through the valley from west to east: a block of rock tilted down to a fault on the right, with layers of fill lying on its low side"></canvas>
+          <div class="knobs">
+            <label>Sinking <output id="sinkOut"></output><input id="sink" type="range" min="0" max="300" value="150" /></label>
+            <label>Filling <output id="fillOut"></output><input id="fillRate" type="range" min="0" max="300" value="100" /></label>
+            <label>Time <output id="timeOut"></output><input id="basinTime" type="range" min="0" max="300" value="300" /></label>
+            <p class="result" id="basinSay" aria-live="polite"></p>
+          </div>
+          <p class="credit" id="basinNote"></p>
+        </div>
+      </section>
+
+      <section class="wonder" id="questions"><h2>What else might you wonder, standing there?</h2><div id="qs"></div></section>
+
+      <section class="rung deep" id="deep"><div class="ask"><h2>Why, exactly?</h2><p>The deep end. Nothing above depends on it.</p></div><div id="deeps"></div></section>
+    </main>
+    <!-- foot -->
+    <script type="module" src="/src/parks/death-valley/main.js"></script>
+  </body>
+</html>

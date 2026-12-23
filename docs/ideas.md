@@ -21,7 +21,7 @@ For those technical pages, not started:
 - Crystal structures and minerals. 3D you can turn is fair here (`docs/design.md`).
 - A real rock to turn in the hand: granite beside diorite, with the crystals named. (agent)
 
-**Next places to weigh** (agent). Pick a contrast with Yosemite: Zion or the Grand Canyon (layers, a river cutting down), Death Valley (stretching crust). Crater Lake was built on 2026-12-22, Shenandoah and Bryce Canyon on 2026-12-23 (owner).
+**Next places to weigh** (agent). Pick a contrast with Yosemite: Zion or the Grand Canyon (layers, a river cutting down), Death Valley (stretching crust). Crater Lake was built on 2026-12-22; Shenandoah, Bryce Canyon, Death Valley, the Everglades, Biscayne and Carlsbad Caverns on 2026-12-23 (owner).
 
 **Shenandoah and Bryce Canyon, built 2026-12-23 (owner), not done**
 - A geologist's eye on both, and on the cross-section diagram most of all: it shows one fault and one fold where real maps show many. (agent)
@@ -31,6 +31,16 @@ For those technical pages, not started:
 - Bryce: the rim "perhaps 100,000 years ago" is today's rim moved east by the Park Service's wearing rate. It is our guess, and the page says so. (agent)
 - Shenandoah: at the moments between two times, flat-topped dashes can show on the far horizon, where the edge of the map is drawn out. (agent)
 - Shenandoah's south and north districts are outside the detailed ground; only the central district is drawn. (agent)
+
+**Death Valley, the Everglades, Biscayne and Carlsbad Caverns, built 2026-12-23 (owner), not done**
+- The opening pictures and the front page's thumbnails for these still look a bit off: the owner means to refine them (owner, 2026-12-23).
+- A geologist's eye on all four diagrams. Each is a drawing of an idea with its guesses named beside it. (agent)
+- Death Valley: a jagged dark line can show on the far horizon from above, and the badlands at Zabriskie Point are plain. The lake of 25,000 years ago is drawn at the deeper of two readings. (agent)
+- Everglades and Biscayne are too flat to match to a photograph from the ground, so each opens straight down. The drawn "today" of the Everglades is paler than its aerial photograph. (agent)
+- Everglades: nobody from the Miccosukee or Seminole tribes has read the paragraph about them. Three sources the second reviewer cited would not open for us; the ledger lists them. (agent)
+- Biscayne: the sea is laid over today's floor at every moment, and the sea-level line joins Florida's own evidence to a worldwide average. USGS cores from the park's patch reefs (Open-File Report 2009-1246) were not read. (agent)
+- Carlsbad: the land carries only the ridge and the plain, and its desert is plain to look at. The cave is in the diagram and the photographs. Rooms in the diagram are placed for clearness, not from the survey; a real profile of the cave (the Park Service has one) would be better. (agent)
+- Carlsbad: the Natural Entrance could be a viewpoint if the ground there were finer than 10 m. A photograph from the amphitheater was found and set aside. (agent)
 
 **Crater Lake, not done**
 - The Old Man of the Lake, a 30-foot log that has floated upright since at least 1896. A good small story, left out to keep the page short. (agent)

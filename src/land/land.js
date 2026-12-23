@@ -83,12 +83,12 @@ export async function createLand(canvas, { base, history, look = 'plate', phone 
     const g2 = gridGeometry(Math.max(12, Math.ceil(n / 4))); g2.setAttribute('tile', new InstancedBufferAttribute(new Float32Array(tiles.length * 4), 4)); g2.instanceCount = 0;
     const i = new Mesh(g2, icy); i.frustumCulled = false; scene.add(i); meshes.push([m, i]);
   });
-  { // the country around, in tiles of 2 km
-    const across = L.far.w * L.far.cell / 2000, down = L.far.h * L.far.cell / 2000;
-    const g = gridGeometry(phone ? 20 : 40), a = []; for (let z = 0; z < down; z++) for (let x = 0; x < across; x++) a.push(L.far.x + x * 2000, L.far.z + z * 2000, 2000, 60);
+  { // the country around, in tiles of 2 km (history.farTile: larger, for a park with a lot of country)
+    const T = history.farTile ?? 2000, across = L.far.w * L.far.cell / T, down = L.far.h * L.far.cell / T;
+    const g = gridGeometry(phone ? 20 : 40), a = []; for (let z = 0; z < down; z++) for (let x = 0; x < across; x++) a.push(L.far.x + x * T, L.far.z + z * T, T, 60);
     g.setAttribute('tile', new InstancedBufferAttribute(new Float32Array(a), 4)); g.instanceCount = a.length / 4; const m = new Mesh(g, material(1)); m.frustumCulled = false; scene.add(m);
   }
-  let water = null; if (history.water) { // the lake, one flat sheet over the detailed box
+  let water = null; if (history.water) { // the lake, one flat sheet over the detailed box (or, with WIDE_WATER in the park's glsl, a sea over the country around and on to the horizon)
     const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array([0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1]), 3)); g.setIndex([0, 2, 1, 0, 3, 2]);
     water = new Mesh(g, new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: waterVert(history.glsl), fragmentShader: waterFrag(history.glsl), uniforms, side: DoubleSide })); water.frustumCulled = false; scene.add(water);
   }
@@ -128,7 +128,7 @@ export async function createLand(canvas, { base, history, look = 'plate', phone 
       if (!frustum.intersectsBox(t.box)) continue;
       const d = Math.hypot(Math.max(t.x - e.x, 0, e.x - t.x - TILE), Math.max(t.z - e.z, 0, e.z - t.z - TILE)), l = d < REACH[0] ? 0 : d < REACH[1] ? 1 : 2;
       for (const m of meshes[l]) m.geometry.attributes.tile.array.set([t.x, t.z, TILE, 40], n[l] * 4); n[l]++;
-      if (e.y < 3000 && d < (phone ? 3200 : 5200)) woods.push([d, t]);
+      if (history.trees !== false && e.y < 3000 && d < (phone ? 3200 : 5200)) woods.push([d, t]);
     }
     woods.sort((a, b) => a[0] - b[0]);
     let made = 0; more = false;
@@ -142,7 +142,7 @@ export async function createLand(canvas, { base, history, look = 'plate', phone 
     setLook(name) { const l = LOOKS[name] ?? 0; uniforms.uLook.value = l; uniforms.uSky.value.set(...SKIES[l][0]); uniforms.uHaze.value.set(...SKIES[l][1]); finish.uniforms.uInk.value = l === 0 ? .9 : l === 1 ? .12 : 0; },
     /** t: the state the park's MOMENTS describe. history.js turns it into the shader's four numbers and the height of the lake. down: meters of water let out,
      *  which lowers only the surface: the land stays as it is at t, where lakeY also shapes what had grown by then. */
-    setTime(t, down = 0) { uniforms.uDrain.value = down; uniforms.uTime.value.set(...history.time(t)); uniforms.uLakeY.value = history.lakeY(t); if (water) water.visible = history.lakeY(t) > 0; if (plume) plume.visible = t.plume > .01; },
+    setTime(t, down = 0) { uniforms.uDrain.value = down; uniforms.uTime.value.set(...history.time(t)); uniforms.uLakeY.value = history.lakeY(t); if (water) water.visible = history.lakeY(t) > (history.dry ?? 0); if (plume) plume.visible = t.plume > .01; },
     /** Nothing closer than this is drawn: the ground at your feet is too coarse to be worth showing. */
     setNear(m) { camera.near = m; finish.uniforms.uNear.value = m; },
     mark(p, r = 0) { uniforms.uMark.value.set(...(p ?? [0, 0, 0]), p ? r : 0); },

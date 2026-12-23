@@ -26,12 +26,12 @@ Photographs: each was checked on its Wikimedia Commons page or by its caption. T
 | Arches | Buried salt bulged and cracked the sandstone above it. Water and frost opened the cracks. | river ground | [park-arch] | confirmed: the salt comes first, but the park calls water the strongest force, so Rivers and rain leads |
 | Badlands | Layers that began piling up 75 million years ago. Erosion has cut them into spires in only the last 500,000. | river | [park-badl] | confirmed |
 | Big Bend | Old sea floor that has been folded, broken and erupted through. | ground volcano | [park-bibe] | confirmed |
-| Biscayne | Most of these islands are coral reefs, left dry when the sea level fell. | sea | [park-bisc] | sourced: read only as a search excerpt |
+| Biscayne | Most of these islands are old coral reefs, left dry when the sea level fell. | sea | [park-bisc] | sourced: the page was read in full for the Biscayne guide, and `docs/facts/biscayne.md` has the detail. "Old" was added then, since no coral lives on the islands |
 | Black Canyon of the Gunnison | The Gunnison River cut down through soft volcanic rock, then kept going, trapped in its own path, into the hard old rock below. | river ground | [park-blca] | confirmed: uplift 70 to 60 million years ago, volcanic burial, then cutting over about 15 million years; hard rock reached 2 million years ago |
 | Bryce Canyon | Frost and rain carve old lake and river mud into spires. It freezes and thaws here on more than 170 nights a year. | river | [park-brca] | confirmed |
 | Canyonlands | The Green and Colorado rivers cut down through layers of rock laid down over some 150 million years. | river | [park-cany] | confirmed: about 310 to 160 million years ago |
 | Capitol Reef | A step in the Earth’s crust, nearly 100 miles long, worn into cliffs and domes. | ground river | [park-care] | confirmed |
-| Carlsbad Caverns | Sulfuric acid, formed from gas that seeped out of nearby oil, ate these rooms out of an ancient reef. | cave sea | [park-cave] | confirmed |
+| Carlsbad Caverns | Sulfuric acid ate these rooms out of an ancient reef. Most geologists trace the acid to gas from nearby oil fields. | cave sea | [park-cave] | confirmed. Reworded when the guide was built: the route the gas took is argued over, and `docs/facts/carlsbad-caverns.md` has the detail |
 | Channel Islands | Sliding plates squeezed these islands up from the sea and turned the northern ones about 100 degrees. | ground volcano | [park-chis] | confirmed: the turning is the northern chain only. Anacapa and Santa Barbara are mostly volcanic rock (NPS Geodiversity Atlas) |
 | Chiricahua | Ash from one enormous eruption, about 27 million years ago, hardened into rock and weathered into pillars. | volcano river | [park-chir] | confirmed |
 | Congaree | Two rivers flood this forest again and again, and leave fresh soil behind each time. | river | [park-cong] | sourced |

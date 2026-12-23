@@ -11,6 +11,7 @@ uniform vec4 uTime;                        // four numbers that say what moment 
 uniform float uLakeY;                      // the height of the lake's surface
 uniform float uDrain;                      // meters of water let out of it, today only
 uniform float uFillEase;
+float gNow;                               // in the fragment shader: today's ground under the spot being colored, for dress() to measure a fill or a sea against
 vec4 soft4(vec2 p) {
   vec2 q = clamp((p - uSoftBox.xy) / uCell.z - 0.5, vec2(0.), uSoftBox.zw - 1.001); ivec2 i = ivec2(q); vec2 f = q - vec2(i);
   return mix(mix(texelFetch(uSoft, i, 0), texelFetch(uSoft, i + ivec2(1, 0), 0), f.x), mix(texelFetch(uSoft, i + ivec2(0, 1), 0), texelFetch(uSoft, i + ivec2(1, 1), 0), f.x), f.y);
@@ -35,7 +36,9 @@ float fbm(vec2 p) { float a = 0., w = .5; for (int i = 0; i < 4; i++) { a += w *
    vec3 dress(vec3 c, vec2 p, vec4 s, float y, float steep, float sun, float trees, float old)   snow, ash, shallow water, laid over the land
    #define WIDE_PAST                           optional: the past reaches into the country around, so baseGround and oldGround shape that too
    #define WARP, vec2 warp(vec2 p)             optional: where today's ground is read from, to draw a cliff where it stood before it wore back
-   #define BROADLEAF                           optional, in glsl and in palette: trees are drawn round, not as conifers */
+   #define BROADLEAF                           optional, in glsl and in palette: trees are drawn round, not as conifers
+   #define WIDE_WATER                          optional, with history.water: the water is a sea or a long lake, over the country around too and on to the horizon
+   #define WATER_WASH, vec3 waterWash(float deep, vec2 p, float g)   optional: the water's own color, from its depth and the height of the ground under it */
 const shared = (history) => COMMON + history;
 
 // A park can supply these washes in history.palette. Use the same air for the trees and the ground beneath them.
@@ -169,7 +172,7 @@ void main() {
     float tuft = trees * smoothstep(.46, .66, fbm(p / 7.)) * near;
     c = mix(c, vec3(.13, .19, .22), clamp(hatch * (.28 + .5 * shade) + tuft * .4, 0., .85));
   }
-  if (uLayer != 2.) c = dress(c, p, s, vPos.y, steep, sun, trees, old);
+  gNow = vToday; if (uLayer != 2.) c = dress(c, p, s, vPos.y, steep, sun, trees, old);
   c = mix(c, mix(c, uLook == 0. ? vec3(1., .62, .30) : vec3(1., .72, .42), .42), mark * uGlow);
   c = air(c, far / uAir, uHaze);
   color = vec4(c, 1.); info = vec4(n * .5 + .5, uLayer == 2. ? .5 : 1.);
@@ -238,24 +241,49 @@ void main() {
   color = vec4(air(c, vFar / uAir, uHaze), 1.); info = vec4(.5, 1., .5, 1.);
 }`;
 
-/** The lake: one flat sheet at its own height, clear in the shallows and deep blue past them. */
+/** The lake: one flat sheet at its own height, clear in the shallows and deep blue past them. With WIDE_WATER it is a sea: it covers the country around
+ *  as well, and runs on past the edge of the data to the horizon. */
 export const waterVert = (history) => shared(history) + /* glsl */`
 in vec3 position; uniform mat4 viewMatrix, projectionMatrix; out vec3 vPos;
-void main() { vPos = vec3(uCoreBox.xy + position.xz * uCoreBox.zw * uCell.x, uLakeY - uDrain).xzy; gl_Position = projectionMatrix * viewMatrix * vec4(vPos, 1.); }`;
+void main() {
+  vPos = vec3(uCoreBox.xy + position.xz * uCoreBox.zw * uCell.x, uLakeY - uDrain).xzy;
+#ifdef WIDE_WATER
+  vPos.xz = uFarBox.xy + (position.xz * 5. - 2.) * uFarBox.zw * uCell.y;
+#endif
+  gl_Position = projectionMatrix * viewMatrix * vec4(vPos, 1.);
+}`;
 export const waterFrag = (history) => shared(history) + /* glsl */`
 in vec3 vPos; uniform vec3 uEye, uSky, uHaze; uniform float uAir; uniform vec4 uMark;
 layout(location = 0) out vec4 color; layout(location = 1) out vec4 info;
+float smooth4(sampler2D t, vec2 q) { ivec2 i = ivec2(q); vec2 f = q - vec2(i); return mix(mix(texelFetch(t, i, 0).r, texelFetch(t, i + ivec2(1, 0), 0).r, f.x), mix(texelFetch(t, i + ivec2(0, 1), 0).r, texelFetch(t, i + ivec2(1, 1), 0).r, f.x), f.y); }
 void main() {
-  vec2 p = vPos.xz; vec4 s = soft4(p); if (s.z <= 520.) discard;
-  vec2 q = clamp((p - uCoreBox.xy) / uCell.x - 0.5, vec2(0.), uCoreBox.zw - 1.001); ivec2 i = ivec2(q); vec2 f = q - vec2(i);
-  float g = mix(mix(texelFetch(uCore, i, 0).r, texelFetch(uCore, i + ivec2(1, 0), 0).r, f.x), mix(texelFetch(uCore, i + ivec2(0, 1), 0).r, texelFetch(uCore, i + ivec2(1, 1), 0).r, f.x), f.y);
+  vec2 p = vPos.xz; vec4 s = soft4(p);
+  float g = smooth4(uCore, clamp((p - uCoreBox.xy) / uCell.x - 0.5, vec2(0.), uCoreBox.zw - 1.001));
+#ifdef WIDE_WATER
+  vec2 inCore = (p - uCoreBox.xy) / (uCoreBox.zw * uCell.x); bool far = min(inCore.x, inCore.y) < 0. || max(inCore.x, inCore.y) > 1.;
+  if (far) g = smooth4(uFar, clamp((p - uFarBox.xy) / uCell.y - 0.5, vec2(0.), uFarBox.zw - 1.001));
+#ifdef WIDE_PAST
   g = baseGround(s, p, g); if (uTime.x > 0.) g = smax(g, oldGround(s, p), 30.);
+#else
+  if (!far) { g = baseGround(s, p, g); if (uTime.x > 0.) g = smax(g, oldGround(s, p), 30.); }
+#endif
+#else
+  if (s.z <= 520.) discard;
+  g = baseGround(s, p, g); if (uTime.x > 0.) g = smax(g, oldGround(s, p), 30.);
+#endif
   float deep = uLakeY - uDrain - g; if (deep < 0.) discard;
-  float far = distance(vPos, uEye); vec3 to = normalize(uEye - vPos);
+  float dist = distance(vPos, uEye); vec3 to = normalize(uEye - vPos);
+#ifdef WATER_WASH
+  vec3 c = waterWash(deep, p, g);
+#else
   vec3 c = mix(vec3(.36, .69, .69), vec3(.13, .42, .64), smoothstep(1., 22., deep)); c = mix(c, vec3(.09, .27, .52), smoothstep(15., 120., deep));
+#endif
   float wind = fbm(p / vec2(900., 260.)), glance = pow(1. - max(0., to.y), 4.);
-  c *= .94 + .14 * wind; c = mix(c, mix(uSky, uHaze, .45), glance * .5); c = mix(c, vec3(.93, .95, .93), smoothstep(1.6, .2, deep) * .55);
-  float haze = 1. - exp(-pow(far / uAir, 1.25)); color = vec4(mix(c, uHaze, haze), 1.); info = vec4(.5, 1., .5, 1.);
+  c *= .94 + .14 * wind; c = mix(c, mix(uSky, uHaze, .45), glance * .5);
+#ifndef WATER_WASH
+  c = mix(c, vec3(.93, .95, .93), smoothstep(1.6, .2, deep) * .55);
+#endif
+  float haze = 1. - exp(-pow(dist / uAir, 1.25)); color = vec4(mix(c, uHaze, haze), 1.); info = vec4(.5, 1., .5, 1.);
 }`;
 
 /** An eruption column: one tall card that faces the viewer, drawn as rolling ash. */

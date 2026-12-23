@@ -12,6 +12,8 @@ const DEMS = {
   yosemite: ['data/raw/dem-wide-10m.tif', 258000, 4192000, 11, 10], 'crater-lake': ['data/raw/crater-lake/dem-10m.tif', 557000, 4771000, 10, 10],
   shenandoah: ['data/raw/shenandoah/dem-wide-20m.tif', 696000, 4294000, 17, 20, ['data/raw/shenandoah/dem-core-10m.tif', 720000, 4282000, 10]],
   'bryce-canyon': ['data/raw/bryce-canyon/dem-wide-20m.tif', 384000, 4184000, 12, 20, ['data/raw/bryce-canyon/dem-core-2.5m.tif', 395500, 4168500, 2.5]],
+  'death-valley': ['data/raw/death-valley/dem-wide-50m.tif', 436000, 4108000, 11, 50, ['data/raw/death-valley/dem-core-20m.tif', 487000, 4040000, 20]],
+  'carlsbad-caverns': ['data/raw/carlsbad-caverns/dem-wide-50m.tif', 495000, 3608000, 13, 50, ['data/raw/carlsbad-caverns/dem-core-10m.tif', 535000, 3568000, 10]],
 };
 const [, , park, photo, lat, lon, up = '3', head0, view0 = '65', paleArg, top = '0'] = process.argv, pale = paleArg === 'pale';
 const bmp = `/tmp/wayside-match-${process.pid}.bmp`;
@@ -28,7 +30,7 @@ const grid = (file, e0, n0, cell) => { const d = readTiff(file); return (e, n) =
 const wide = grid(DEMS[park][0], DEMS[park][1], DEMS[park][2], DEMS[park][4]), fine = DEMS[park][5] ? grid(...DEMS[park][5]) : wide, at = (e, n) => { const h = fine(e, n); return h > -1e4 ? h : wide(e, n); };
 const [E, N] = utm(+lat, +lon, DEMS[park][3]), eye = at(E, N) + +up, STEP = 0.04, R = 6371000 / 0.87;   // the curve of the Earth, less what air bends back
 const ridge = new Map();
-const ridgeAt = (az) => { const k = Math.round(az / STEP); if (!ridge.has(k)) { const a = k * STEP * Math.PI / 180; let m = -1; for (let r = 60; r < 34000; r += Math.max(5, r / 400)) { const h = at(E + Math.sin(a) * r, N + Math.cos(a) * r); if (h < 0) break; m = Math.max(m, (h - eye - r * r / 2 / R) / r); } ridge.set(k, m); } return ridge.get(k); };
+const ridgeAt = (az) => { const k = Math.round(az / STEP); if (!ridge.has(k)) { const a = k * STEP * Math.PI / 180; let m = -1; for (let r = 60; r < 70000; r += Math.max(5, r / 400)) { const h = at(E + Math.sin(a) * r, N + Math.cos(a) * r); if (h < -9000) break;   /* off the data; Death Valley's floor is below the sea */ m = Math.max(m, (h - eye - r * r / 2 / R) / r); } ridge.set(k, m); } return ridge.get(k); };
 /** Where the land's skyline falls in the picture at column x. */
 function errors([yaw, pitch, roll, hfov]) {
   const f = W / 2 / Math.tan(hfov * Math.PI / 360), D = Math.PI / 180, cp = Math.cos(pitch * D), sp = Math.sin(pitch * D), cr = Math.cos(roll * D), sr = Math.sin(roll * D);

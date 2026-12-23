@@ -13,6 +13,16 @@ import * as S from '../src/parks/shenandoah/content.js';
 import * as B from '../src/parks/bryce-canyon/content.js';
 import { ORIGIN as S0 } from '../src/parks/shenandoah/history.js';
 import { ORIGIN as B0 } from '../src/parks/bryce-canyon/history.js';
+import * as DV from '../src/parks/death-valley/content.js';
+import * as EV from '../src/parks/everglades/content.js';
+import * as BI from '../src/parks/biscayne/content.js';
+import { ORIGIN as BI0, HISTORY as BIH, stretch as biStretch } from '../src/parks/biscayne/history.js';
+import { FROM as BI_FROM, STEP as BI_STEP, PROFILE as BI_PROFILE } from '../src/parks/biscayne/profile.js';
+import * as CC from '../src/parks/carlsbad-caverns/content.js';
+import { ORIGIN as CC0, HISTORY as CCH } from '../src/parks/carlsbad-caverns/history.js';
+import { FROM as CC_FROM, STEP as CC_STEP, PROFILE as CC_PROFILE } from '../src/parks/carlsbad-caverns/profile.js';
+import { ORIGIN as DV0, HISTORY as DVH } from '../src/parks/death-valley/history.js';
+import { ORIGIN as EV0, HISTORY as EVH, stretch as evStretch } from '../src/parks/everglades/history.js';
 import { fillLake } from '../src/parks/crater-lake/lake.js';
 import profile from '../src/parks/yosemite/river-profile.js';
 import { PAGES } from '../site.js';
@@ -25,7 +35,7 @@ const root = new URL('../', import.meta.url).pathname, read = (p) => readFileSyn
 
 // ---- pages and photographs ----
 for (const f of Object.keys(PAGES)) { ok(existsSync(root + f), `${f} is listed in site.js but missing`); if (existsSync(root + f)) for (const m of ['head', 'band']) ok(read(f).includes(`<!-- ${m} -->`), `${f} has no <!-- ${m} --> marker`); }
-const GUIDES = { yosemite: Y, 'crater-lake': C, shenandoah: S, 'bryce-canyon': B }, CREDITS = Object.assign({}, ...Object.values(GUIDES).map((G) => G.PHOTOS)); ok(Object.keys(CREDITS).length === Object.values(GUIDES).reduce((n, G) => n + Object.keys(G.PHOTOS).length, 0), 'two parks have a photo of the same name');
+const GUIDES = { yosemite: Y, 'crater-lake': C, shenandoah: S, 'bryce-canyon': B, 'death-valley': DV, everglades: EV, biscayne: BI, 'carlsbad-caverns': CC }, CREDITS = Object.assign({}, ...Object.values(GUIDES).map((G) => G.PHOTOS)); ok(Object.keys(CREDITS).length === Object.values(GUIDES).reduce((n, G) => n + Object.keys(G.PHOTOS).length, 0), 'two parks have a photo of the same name');
 for (const [id, p] of Object.entries(CREDITS)) { ok(existsSync(`${root}public/photos/${id}.webp`), `photo ${id} missing`); for (const k of p.drawn ? ['alt', 'source'] : ['alt', 'by', 'date', 'license', 'url', 'source']) ok(p[k], `photo ${id} has no ${k}`); }
 for (const [g, G] of Object.entries(GUIDES)) for (const id of G.SIGHTS.list) { const m = G.LANDMARKS.find((x) => x.id === id); ok(m?.ask?.endsWith('?') && m.photo && m.ask.length < 60, `${g}: ${id} is shown below the stage without a question or a photo`); }
 for (const f of readdirSync(`${root}public/photos`)) ok(CREDITS[f.replace('.webp', '')], `photos/${f} has no credit in content.js`);
@@ -88,8 +98,39 @@ for (const [id, G, O, tall] of [['shenandoah', S, S0, [['hawksbill', 4050, 40], 
   for (const [k, ft, off] of tall) ok(Math.abs(top(M[k].at, 150) - ft) < off, `${id}: the text says ${k} is ${ft} ft, the land there is ${top(M[k].at, 150).toFixed(0)}`);
 }
 
+// ---- Death Valley, the Everglades: every landmark is on the land, cameras stand on it or say they are in the air, and heights in the text are the heights drawn.
+// A park drawn as a model (history.scale) keeps true positions in content.js; `tall` is [landmark, feet in the text, feet of leeway]; `unstretch` turns a drawn height back into meters. ----
+for (const [id, G, O, H, tall, unstretch] of [['death-valley', DV, DV0, DVH, [['telescope', 11049, 40]]], ['everglades', EV, EV0, EVH, [], (y) => y / (evStretch(1) - evStretch(0))], ['biscayne', BI, BI0, BIH, [], (y) => y / (biStretch(1) - biStretch(0))], ['carlsbad-caverns', CC, CC0, CCH, []]]) {
+  const T = land(id, O), K = H.scale ?? 1, model = ([e, no]) => [O.e + (e - O.e) / K, O.n + (no - O.n) / K], at = (p) => { const q = model(p), h = height(T.core, q); return Number.isFinite(h) ? h : height(T.far, q); }, M = Object.fromEntries(G.LANDMARKS.map((m) => [m.id, m]));
+  const top = (p, r) => { let m = -1e9; for (let dj = -r; dj <= r; dj += 20) for (let di = -r; di <= r; di += 20) { const h = at([p[0] + di, p[1] + dj]); if (Number.isFinite(h)) m = Math.max(m, h); } return m * FT; };
+  for (const m of G.LANDMARKS) { ok(Number.isFinite(at(m.at)), `${id}: ${m.id} is outside the land`); for (const v of m.views) ok(G.VIEWS[v], `${id}: ${m.id} is seen from a view that does not exist`); }
+  for (const v of Object.values(G.VIEWS)) if (v.at) { ok(Number.isFinite(at(v.at)), `${id}: ${v.name} is outside the land`); if (!v.aloft) ok(Math.abs(v.eye - at(v.at)) < 12, `${id}: ${v.name} stands ${(v.eye - at(v.at)).toFixed(0)} m off the ground`); }
+  for (const [k, ft, off] of tall) ok(Math.abs(top(M[k].at, 200) - ft) < off, `${id}: the text says ${k} is ${ft} ft, the land there is ${top(M[k].at, 200).toFixed(0)}`);
+  for (const m of G.MOMENTS) ok(JSON.stringify(Object.keys(m.state)) === JSON.stringify(Object.keys(G.MOMENTS[0].state)), `${id}: the moment "${m.title}" does not set the same things as the first`);
+  if (id === 'death-valley') { let low = 1e9; for (const v of T.core.v) low = Math.min(low, v); ok(Math.abs(low * FT + 282) < 8, `death-valley: the text says the floor is 282 ft below the sea, the lowest ground drawn is ${(low * FT).toFixed(0)}`); const dry = G.MOMENTS.at(-1).state.lake; ok(dry < low, 'death-valley: there is water on the floor today'); }
+  if (id === 'biscayne') { const v = G.VIEWS.sky, wide = v.size[0] / v.size[1] * 2 * v.eye * Math.tan(v.vfov * Math.PI / 360) / 1609.34; ok(/25 miles across/.test(v.say) && Math.round(wide) === 25, `biscayne: the first view says 25 miles across, the camera sees ${wide.toFixed(1)}`); ok(/stretched 20 times/.test(G.VIEWS.above.say) && Math.round(biStretch(1) - biStretch(0)) === 20, 'biscayne: the page says heights are stretched 20 times, and the drawing disagrees');
+    const key = unstretch(at(M.elliott.at)) * FT; ok(key > 0 && key < 12, `biscayne: Elliott Key is drawn ${key.toFixed(1)} ft above the sea`); const reef = unstretch(at(M.reef.at)) * FT; ok(reef < 0 && reef > -40, `biscayne: Long Reef is drawn ${reef.toFixed(0)} ft above the sea`);
+    // the diagram: the sea's curve runs from the oldest moment to today, its heights at the moments are the moments' own, and the section crosses the bay and the key
+    ok(BI.SEA_CURVE[0][0] === G.MOMENTS[0].years && BI.SEA_CURVE.at(-1)[0] === 0 && BI.SEA_CURVE.at(-1)[1] === 0, 'biscayne: the sea curve does not run from the first moment to today'); BI.SEA_CURVE.forEach((c, i) => { if (i) ok(c[0] < BI.SEA_CURVE[i - 1][0], `biscayne: the sea curve is out of order at ${c[0]} years`); });
+    for (const m of G.MOMENTS) { let i = 1; while (i < BI.SEA_CURVE.length - 1 && BI.SEA_CURVE[i][0] > m.years) i++; const [y0, h0] = BI.SEA_CURVE[i - 1], [y1, h1] = BI.SEA_CURVE[i], h = h0 + (h1 - h0) * (y0 - m.years) / (y0 - y1); ok(Math.abs(h - m.state.sea) < .05, `biscayne: the moment "${m.title}" has the sea at ${m.state.sea} m and the sea curve at ${h.toFixed(2)}`); }
+    BI.SEA_STAGES.forEach((r, i) => { if (i) ok(r[0] < BI.SEA_STAGES[i - 1][0], 'biscayne: the diagram’s sea stages are out of order'); }); const far = BI_FROM + BI_STEP * (BI_PROFILE.length - 1); for (const [d] of BI.SEA_LABELS) ok(d >= BI_FROM && d <= far, `biscayne: a label at ${d} m is off the section`);
+    ok(Math.max(...BI_PROFILE.slice(50, 70)) > 0 && Math.min(...BI_PROFILE.slice(10, 50)) < -2, 'biscayne: the section does not cross a bay and a key'); }
+  if (id === 'carlsbad-caverns') {   // the cross-section: the levels in order, the words and the drawing using the same depths, and the measured ground at the entrance agreeing with the stated height
+    const L = CC.CAVE.levels, entrance = CC_PROFILE[Math.round(-CC_FROM / CC_STEP)] * FT, text = JSON.stringify([G.MOMENTS, G.LANDMARKS]);
+    L.forEach((l, i) => { if (i) ok(l.down > L[i - 1].down, `carlsbad-caverns: the cave level "${l.name}" is out of order`); ok(l.at > 0 && l.at < 1 && l.wide > 0, `carlsbad-caverns: the cave level "${l.name}" is drawn off the slice`); });
+    ok(CC.CAVE.lake.down > L.at(-1).down, 'carlsbad-caverns: the lake is not the lowest point'); ok(Math.abs(entrance - CC.CAVE.high) < 40, `carlsbad-caverns: the entrance is given as ${CC.CAVE.high} ft, the ground on the section there is ${entrance.toFixed(0)}`);
+    ok(Math.abs(at(M.entrance.at) * FT - CC.CAVE.high) < 40, `carlsbad-caverns: the ground at the entrance's label is ${(at(M.entrance.at) * FT).toFixed(0)} ft`);
+    ok(text.includes(`about ${CC.CAVE.lake.down.toLocaleString('en-US')} feet`) && CC.CAVE.today.includes(`${CC.CAVE.lake.over[0]} to ${CC.CAVE.lake.over[1]} feet below`) && text.includes(`${CC.CAVE.lake.over[0]} to ${CC.CAVE.lake.over[1]} feet`) && CC.CAVE.today.includes(`drawn at ${CC.CAVE.lake.over[0]}`), 'carlsbad-caverns: the lake’s depth or its height over the water table differs between the diagram and the text');
+    ok(text.includes(`about ${L[2].down} feet below the visitor center`), 'carlsbad-caverns: the Big Room’s depth differs between the diagram and the text');
+    const plain = CC_PROFILE.at(-60) * FT; ok(Math.abs(plain - (CC.CAVE.high - L[2].down)) < 120, `carlsbad-caverns: the text says the Big Room’s floor is about level with the plain; the plain on the section is at ${plain.toFixed(0)} ft and the floor at ${CC.CAVE.high - L[2].down}`);
+    const [first, buried, rising] = G.MOMENTS.map((m) => m.state); ok(first.fill === 0 && buried.fill === 1 && buried.cut === 0 && rising.cut > 0 && rising.cut < 1 && G.MOMENTS.at(-1).state.cut === 1, 'carlsbad-caverns: the moments do not run sea, plain, wearing down, today');
+    { const [x, z] = [(M.bigroom.at[0] - O.e), -(M.bigroom.at[1] - O.n)], ridge = at(M.bigroom.at), R = Object.fromEntries(Object.entries(T).map(([k, g]) => [k, { ...g, x: g.e - O.e, z: O.n - g.n }])), then = CCH.groundAt(R, x, z, rising); ok(then <= ridge + 1, `carlsbad-caverns: 4 million years ago the ridge over the Big Room is still buried, by ${(then - ridge).toFixed(0)} m`);
+      const w = [(558827 - O.e), -(3560170 - O.n)], whites = CCH.groundAt(R, w[0], w[1], rising) * FT; ok(whites >= CC.CAVE.high - L[2].down, `carlsbad-caverns: 4 million years ago the plain is drawn at ${whites.toFixed(0)} ft, below the water table that cut the Big Room`); } }
+  if (id === 'everglades') { ok(/stretched 300 times/.test(G.VIEWS.above.say) && Math.round((evStretch(1) - evStretch(0)) * K) === 300, 'everglades: the page says heights are stretched 300 times, and the drawing disagrees'); const tower = unstretch(at(M.tower.at)) * FT; ok(tower > 0 && tower < 8, `everglades: the ground at the Shark Valley tower is drawn ${tower.toFixed(1)} ft above the sea`); const span = T.core.w * T.core.cell * K / 1609.34; ok(/68 miles/.test(G.VIEWS.sky.say) && Math.round(span) === 68, `everglades: the first view says 68 miles across, the detailed land is ${span.toFixed(1)}`); }
+}
+
 // ---- house style ----
-const words = [read('src/parks/yosemite/content.js'), read('src/parks/yosemite/joints.js'), ...['content', 'collapse', 'lake'].map((f) => read(`src/parks/crater-lake/${f}.js`)), ...['content', 'ridge', 'history'].map((f) => read(`src/parks/shenandoah/${f}.js`)), ...['content', 'hoodoo', 'history'].map((f) => read(`src/parks/bryce-canyon/${f}.js`)), read('src/front/content.js'), read('src/front/html.js'), ...Object.keys(PAGES).map(read), JSON.stringify(CORRECTIONS)].join('\n');
+const words = [read('src/parks/yosemite/content.js'), read('src/parks/yosemite/joints.js'), ...['content', 'collapse', 'lake'].map((f) => read(`src/parks/crater-lake/${f}.js`)), ...['content', 'ridge', 'history'].map((f) => read(`src/parks/shenandoah/${f}.js`)), ...['content', 'hoodoo', 'history'].map((f) => read(`src/parks/bryce-canyon/${f}.js`)), ...['content', 'basin', 'history'].map((f) => read(`src/parks/death-valley/${f}.js`)), ...['content', 'water', 'history'].map((f) => read(`src/parks/everglades/${f}.js`)), ...['content', 'sea', 'history'].map((f) => read(`src/parks/biscayne/${f}.js`)), ...['content', 'cave', 'history'].map((f) => read(`src/parks/carlsbad-caverns/${f}.js`)), read('src/front/content.js'), read('src/front/html.js'), ...Object.keys(PAGES).map(read), JSON.stringify(CORRECTIONS)].join('\n');
 for (const [re, why] of [[/\b(colour|grey|metre|centre|fibre|sulphur|mould)\w*/i, 'British spelling'], [/—/, 'an em dash (use a comma, colon or period)'], [/\b(please note|it is important to|delve|testament to)\b/i, 'filler']]) { const m = words.match(re); ok(!m, `${why}: “${m?.[0]}”`); }
 
 console.log(bad.length ? `${bad.length} of ${n} checks failed:\n- ${bad.join('\n- ')}` : `all ${n} checks pass`); process.exit(bad.length ? 1 : 0);

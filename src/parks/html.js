@@ -3,6 +3,10 @@ import * as yosemite from './yosemite/content.js';
 import * as craterLake from './crater-lake/content.js';
 import * as shenandoah from './shenandoah/content.js';
 import * as bryceCanyon from './bryce-canyon/content.js';
+import * as deathValley from './death-valley/content.js';
+import * as carlsbadCaverns from './carlsbad-caverns/content.js';
+import * as biscayne from './biscayne/content.js';
+import * as everglades from './everglades/content.js';
 import { figures } from './page.js';
 
 /** Each park page: the name its headline and date use, and the words on its time slider. */
@@ -11,6 +15,10 @@ export const PARK_PAGES = {
   'crater-lake': { name: 'Crater Lake', play: 'Play the eruption', from: 'the full-grown mountain', content: craterLake },
   shenandoah: { name: 'Shenandoah', play: 'Play 570 million years', from: '570 million years ago', content: shenandoah },
   'bryce-canyon': { name: 'Bryce Canyon', play: 'Play 50 million years', from: '50 million years ago', content: bryceCanyon },
+  'death-valley': { name: 'Death Valley', play: 'Play six million years', from: '6 million years ago', content: deathValley },
+  'carlsbad-caverns': { name: 'Carlsbad Caverns', play: 'Play 260 million years', from: '260 million years ago', content: carlsbadCaverns },
+  biscayne: { name: 'Biscayne', play: 'Play 125,000 years', from: '125,000 years ago', content: biscayne },
+  everglades: { name: 'Everglades', play: 'Play 125,000 years', from: '125,000 years ago', content: everglades },
 };
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 

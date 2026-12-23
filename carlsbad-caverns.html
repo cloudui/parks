@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- head -->
+  </head>
+  <body class="park">
+    <!-- band -->
+    <main>
+      <!-- scene -->
+
+      <section class="rung" id="how-the-cave">
+        <div class="ask">
+          <h2>Why is the cave a stack of levels?</h2>
+          <p id="caveIntro"></p>
+        </div>
+        <div class="lab">
+          <canvas id="cave" role="img" aria-label="A slice through the limestone ridge at the Natural Entrance, with the cave's rooms drawn at their depths and the water table at the chosen height: rooms above it are open, the one at it is being cut, and the ones below are not there yet"></canvas>
+          <div class="knobs">
+            <label>Water table <output id="caveOut"></output><input id="caveLevel" type="range" min="0" max="1000" value="627" /></label>
+            <p class="result" id="caveSay" aria-live="polite"></p>
+          </div>
+          <p class="credit" id="caveNote"></p>
+        </div>
+      </section>
+
+
+      <section class="wonder" id="questions"><h2>What else might you wonder, standing there?</h2><div id="qs"></div></section>
+
+      <section class="rung deep" id="deep"><div class="ask"><h2>Why, exactly?</h2><p>The deep end. Nothing above depends on it.</p></div><div id="deeps"></div></section>
+    </main>
+    <!-- foot -->
+    <script type="module" src="/src/parks/carlsbad-caverns/main.js"></script>
+  </body>
+</html>

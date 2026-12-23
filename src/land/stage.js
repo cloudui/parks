@@ -36,14 +36,14 @@ const spell = (y) => { const r = (v) => { const p = 10 ** (Math.floor(Math.log10
 // ---- the camera. At an overlook it never moves: you look around inside the view, as with binoculars, so photo and drawing stay lined up. ----
 /** How far the water is let out, 0 to 1, and in meters. Only a view with `drain` in content.js has the button, and only today. */
 const out = () => ease(S.drain), letOut = () => out() * (VIEWS[S.view].drain?.depth ?? 0), canDrain = () => !!land && !!VIEWS[S.view].drain && S.u > 0.985 && !S.fly;
-const place = ([e, n]) => [e - origin.e, origin.n - n];
+const K = history.scale ?? 1, place = ([e, n]) => [(e - origin.e) / K, (origin.n - n) / K];   // a park drawn as a model is history.scale times smaller than the ground
 function pose(id) {
   const v = VIEWS[id], away = v.before ? history.away(timeAt(S.u).t) : 0, here = overlook(v); if (!away) return here;
   const b = overlook({ ...v, ...v.before }, true); return away >= 1 ? b : { ...lerpPose(here, b, away), air: mix(here.air, b.air, away) };
 }
 function overlook(v, back) {
   if (v.orbit) { const o = v.orbit, [x, z] = place(o.target), a = (o.az + S.az) * D, slim = W < 760 ? 1 : 0, by = (k) => v.drain ? out() * v.drain[k][slim] : 0, e = clamp(o.el + S.el + by('tilt'), 14, 70) * D, r = o.radius / S.zoom / (1 + by('closer')); return { p: [x - Math.sin(a) * Math.cos(e) * r, o.target[2] + Math.sin(e) * r, z + Math.cos(a) * Math.cos(e) * r], yaw: a / D, pitch: -e / D, roll: 0, f: Math.max(W * 0.86, H * 1.48), cx: W < 760 ? 0 : -W * 0.1, cy: H * ((slim ? 0.03 : 0.08) - by('lift')), air: 62000 }; }
-  const [w, h] = v.size, f0 = h / 2 / Math.tan(v.vfov * D / 2), slim = back && W < 700, k = fit(v) * S.zoom * (slim ? 0.7 : 1), [x, z] = place(v.at); return { p: [x, v.eye, z], yaw: slim ? v.slim ?? v.yaw : v.yaw, pitch: v.pitch, roll: v.roll, f: f0 * k, cx: S.x * f0 * k, cy: S.y * f0 * k, k: back ? 0 : k, w, h, air: back ? 48000 : 26000 };
+  const [w, h] = v.size, f0 = h / 2 / Math.tan(v.vfov * D / 2), slim = back && W < 700, k = fit(v) * S.zoom * (slim ? 0.7 : 1), [x, z] = place(v.at); return { p: [x, v.eye, z], yaw: slim ? v.slim ?? v.yaw : v.yaw, pitch: v.pitch, roll: v.roll, f: f0 * k, cx: S.x * f0 * k, cy: S.y * f0 * k, k: back ? 0 : k, w, h, air: back ? 48000 : v.air ?? 26000 };
 }
 const fit = (v) => { const [w, h] = v.size, cover = Math.max(W / w, H / h), contain = Math.min(W / w, H / h); return Math.min(cover, contain * 2.2); };
 /** Keeps the look inside the picture, with some room past its edges in the drawing. */
@@ -114,7 +114,7 @@ function frame(ms) {
 const round = (ft, to = 100) => (Math.round(ft / to) * to).toLocaleString('en-US');
 /** The thing only this drawing can tell you: what was over your head, right here, at this moment. */
 function hereWords(t) {
-  const v = VIEWS[S.view]; if (S.drainTo) return v.drain.say; if (!v.at || S.fly) return ''; if (v.before && history.away(t) > .5) return history.awaySay ?? 'From farther back, to fit the mountain in.'; const [x, z] = place(v.at), g = land.groundAt(x, z), i = land.iceAt(x, z, t), o = land.groundAt(x, z, t);
+  const v = VIEWS[S.view]; if (S.drainTo) return v.drain.say; if (!v.at || S.fly) return ''; if (v.before && history.away(t) > .5) return (typeof history.awaySay === 'function' ? history.awaySay(t) : history.awaySay) ?? 'From farther back, to fit the mountain in.'; const [x, z] = place(v.at), g = land.groundAt(x, z), i = land.iceAt(x, z, t), o = land.groundAt(x, z, t);
   const own = history.here?.(t); if (own) return own;
   if (i > g + 15) return `You would be under about ${round((i - g) * FT)} feet of ice here, so the view has risen.`;
   if (t.old > 0 && o > g + 30) return `You would be about ${round((o - g) * FT)} feet underground here, so the view has risen.`;
